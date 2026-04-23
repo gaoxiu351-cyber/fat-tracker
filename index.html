@@ -1,0 +1,1949 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>减脂饮食追踪</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',Helvetica,Arial,sans-serif;background:#F5F5F5;color:#1a1a1a;max-width:480px;margin:0 auto;position:relative;height:100vh}
+
+/* tabBar */
+.tab-bar{display:flex;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #eee;z-index:100;max-height:60px}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0;cursor:pointer;color:#999;font-size:10px;transition:color .2s;border:none;background:none}
+.tab-item svg{width:22px;height:22px;margin-bottom:2px}
+.tab-item.active{color:#1DB882}
+.tab-item.active svg{stroke:#1DB882}
+
+/* pages */
+.page{display:none;height:calc(100vh - 60px);overflow-y:auto;padding:16px 16px 20px;-webkit-overflow-scrolling:touch}
+.page.active{display:block}
+
+/* card */
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card-title{font-size:15px;font-weight:600;color:#333;display:block;margin-bottom:4px}
+.card-desc{font-size:12px;color:#999;display:block;margin-bottom:12px}
+
+/* greeting */
+.greeting-section{padding:8px 0 16px}
+.greeting{font-size:22px;font-weight:700;color:#1a1a1a}
+.sub-text{font-size:13px;color:#999;margin-top:4px}
+
+/* setup card */
+.setup-card{text-align:center;padding:32px 20px}
+.setup-icon{font-size:48px;display:block;margin-bottom:12px}
+.setup-title{font-size:17px;font-weight:600;color:#333;display:block;margin-bottom:6px}
+.setup-desc{font-size:13px;color:#999;display:block;margin-bottom:24px}
+
+/* btn */
+.btn-primary{background:linear-gradient(135deg,#1DB882,#17a373);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;padding:12px 24px;width:100%;cursor:pointer;transition:opacity .2s}
+.btn-primary:active{opacity:.85}
+.btn-primary.secondary{background:#f5f5f5;color:#666}
+.btn-primary.danger{background:linear-gradient(135deg,#FF6B6B,#e85555)}
+
+/* calorie ring */
+.calorie-ring-wrap{display:flex;justify-content:center;padding:8px 0;position:relative}
+.calorie-ring{position:relative;width:180px;height:180px}
+.calorie-ring canvas{width:180px!important;height:180px!important}
+.calorie-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;display:flex;flex-direction:column;align-items:center}
+.calorie-label{font-size:11px;color:#999}
+.calorie-value{font-size:32px;font-weight:700;color:#1DB882;line-height:1.2}
+.calorie-unit{font-size:11px;color:#999}
+.calorie-stats{display:flex;justify-content:center;border-top:1px solid #f0f0f0;margin-top:10px;padding-top:14px}
+.stat-item{flex:1;display:flex;flex-direction:column;align-items:center}
+.stat-label{font-size:11px;color:#999;margin-bottom:3px}
+.stat-value{font-size:18px;font-weight:600;color:#333}
+.stat-divider{width:1px;height:30px;background:#e8e8e8}
+
+/* nutrient bars */
+.nutrient-row{display:flex;align-items:center;margin-bottom:18px}
+.nutrient-row:last-child{margin-bottom:0}
+.nutrient-info{display:flex;align-items:center;width:76px;flex-shrink:0}
+.nutrient-icon{font-size:16px;margin-right:5px}
+.nutrient-name{font-size:13px;color:#666}
+.nutrient-bar-bg{flex:1;height:10px;background:#f0f0f0;border-radius:5px;margin:0 12px;overflow:hidden}
+.nutrient-bar{height:100%;border-radius:5px;transition:width .5s ease;min-width:0}
+.protein-bar{background:linear-gradient(90deg,#FF6B6B,#FF8E8E)}
+.fat-bar{background:linear-gradient(90deg,#FFC44D,#FFD97A)}
+.carbs-bar{background:linear-gradient(90deg,#4ECDC4,#6FE8DF)}
+.nutrient-numbers{width:90px;text-align:right;flex-shrink:0}
+.nutrient-consumed{font-size:13px;font-weight:600;color:#333}
+.nutrient-sep{font-size:11px;color:#ccc;margin:0 3px}
+.nutrient-target{font-size:12px;color:#bbb}
+
+/* warning */
+.warning-card{display:flex;align-items:center;background:#FFF8E1;border:1px solid #FFE082;padding:14px;border-radius:12px}
+.warning-icon{font-size:18px;margin-right:10px}
+.warning-text{font-size:13px;color:#F57F17}
+
+/* search bar */
+.search-bar{display:flex;align-items:center;background:#f2f2f2;border-radius:12px;padding:8px 14px;margin-bottom:12px}
+.search-icon{font-size:14px;margin-right:8px}
+.search-input{flex:1;border:none;background:none;outline:none;font-size:14px;color:#333;height:24px}
+.search-input::placeholder{color:#bbb}
+
+/* category scroll */
+.category-scroll{overflow-x:auto;display:flex;gap:8px;padding-bottom:8px;margin-bottom:12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.category-scroll::-webkit-scrollbar{display:none}
+.category-tag{padding:6px 16px;border-radius:20px;background:#f2f2f2;color:#666;font-size:13px;white-space:nowrap;cursor:pointer;transition:all .2s;flex-shrink:0}
+.category-tag.active{background:#1DB882;color:#fff}
+
+/* food grid */
+.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:20px}
+.food-item{background:#fff;border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .15s;box-shadow:0 1px 3px rgba(0,0,0,.04);border:1px solid transparent}
+.food-item:active{border-color:#1DB882;transform:scale(.97)}
+.food-icon{font-size:28px;display:block;margin-bottom:4px}
+.food-name{font-size:12px;color:#333;font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.food-cal{font-size:13px;font-weight:600;color:#1DB882;display:block}
+.food-per{font-size:10px;color:#bbb}
+
+/* detail panel */
+.mask{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:200;max-width:480px;margin:0 auto}
+.detail-panel{position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);width:100%;max-width:480px;background:#fff;border-radius:20px 20px 0 0;z-index:201;padding:20px;transition:transform .3s ease;max-height:85vh;overflow-y:auto}
+.detail-panel.show{transform:translateX(-50%) translateY(0)}
+.detail-header{display:flex;align-items:center;margin-bottom:16px;position:relative}
+.detail-food-icon{font-size:36px;margin-right:10px}
+.detail-food-name{font-size:18px;font-weight:600;color:#333;flex:1}
+.detail-close{position:absolute;right:0;top:0;width:28px;height:28px;border-radius:50%;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:14px;color:#999;cursor:pointer}
+.detail-nutrition{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.detail-nut-item{background:#f8f8f8;border-radius:10px;padding:10px 6px;text-align:center}
+.detail-nut-value{font-size:16px;font-weight:700;display:block}
+.detail-nut-label{font-size:10px;color:#999;display:block;margin-top:2px}
+.protein-color{color:#FF6B6B}
+.fat-color{color:#FFC44D}
+.carbs-color{color:#4ECDC4}
+.calories-color{color:#1DB882}
+.quantity-label{font-size:13px;color:#666;font-weight:500;display:block;margin-bottom:8px}
+.quantity-input{width:100%;border:1px solid #e8e8e8;border-radius:10px;padding:10px 14px;font-size:15px;outline:none;margin-bottom:10px;transition:border-color .2s}
+.quantity-input:focus{border-color:#1DB882}
+.quick-qty{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.qty-chip{padding:6px 14px;border-radius:20px;background:#f2f2f2;color:#666;font-size:12px;cursor:pointer;transition:all .15s}
+.qty-chip.active,.qty-chip:active{background:#1DB882;color:#fff}
+.preview{background:#f8f8f8;border-radius:12px;padding:14px;margin-bottom:14px}
+.preview-title{font-size:12px;color:#999;display:block;margin-bottom:10px}
+.preview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.preview-item{text-align:center;background:#fff;border-radius:8px;padding:8px 4px}
+.preview-value{font-size:15px;font-weight:700;display:block}
+.preview-label{font-size:10px;color:#999}
+
+/* history */
+.summary-row{display:flex;align-items:center;margin-bottom:16px}
+.summary-item{flex:1;display:flex;flex-direction:column;align-items:center}
+.summary-icon{font-size:22px;margin-bottom:4px}
+.summary-value{font-size:26px;font-weight:700;color:#333}
+.summary-label{font-size:11px;color:#999;margin-top:2px}
+.summary-divider{width:1px;height:50px;background:#e8e8e8}
+.remaining-color{color:#FF9500}
+.summary-bars{border-top:1px solid #f0f0f0;padding-top:14px}
+.summary-bar-row{display:flex;align-items:center;margin-bottom:12px}
+.summary-bar-row:last-child{margin-bottom:0}
+.bar-label{font-size:12px;color:#666;width:40px;flex-shrink:0}
+.bar-bg{flex:1;height:8px;background:#f0f0f0;border-radius:4px;margin:0 10px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.bar-text{font-size:11px;color:#999;width:80px;text-align:right;flex-shrink:0}
+.empty-state{text-align:center;padding:60px 0}
+.empty-state .icon{font-size:48px;display:block;margin-bottom:12px}
+.empty-state .text{font-size:15px;color:#999;display:block;margin-bottom:8px}
+.empty-state .hint{font-size:13px;color:#1DB882;cursor:pointer}
+.list-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.clear-btn{font-size:13px;color:#FF6B6B;cursor:pointer}
+.log-list{max-height:400px;overflow-y:auto}
+.log-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f5f5f5}
+.log-item:last-child{border-bottom:none}
+.log-left{display:flex;align-items:center;flex:1;min-width:0}
+.log-icon{font-size:24px;margin-right:10px;flex-shrink:0}
+.log-info{min-width:0}
+.log-name{font-size:14px;color:#333;font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-time{font-size:11px;color:#bbb;display:block;margin-top:2px}
+.log-right{display:flex;align-items:center;flex-shrink:0;margin-left:10px}
+
+/* Age Gate */
+.age-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);opacity:1;transition:opacity 0.5s ease}
+.age-gate.hidden{opacity:0;pointer-events:none}
+.auth-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);opacity:1;transition:opacity 0.5s ease}
+.auth-overlay.hidden{opacity:0;pointer-events:none}
+.auth-card{background:rgba(255,255,255,0.95);border-radius:24px;padding:40px 32px;text-align:center;max-width:340px;margin:0 20px;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:card-entrance 0.6s ease-out}
+.auth-logo{font-size:56px;margin-bottom:16px;display:block;animation:icon-pulse 2s ease-in-out infinite}
+.auth-title{font-size:22px;font-weight:700;color:#1a1a1a;margin-bottom:8px}
+.auth-desc{font-size:14px;color:#666;margin-bottom:24px;line-height:1.5}
+.auth-form{margin-top:20px}
+.auth-form.hidden{display:none}
+.auth-input-wrap{position:relative;margin-bottom:12px}
+.auth-input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;opacity:.5}
+.auth-input{width:100%;padding:14px 14px 14px 42px;border:1.5px solid #e0e0e0;border-radius:12px;font-size:15px;box-sizing:border-box;transition:border-color .2s}
+.auth-input:focus{outline:none;border-color:#1DB882}
+.auth-btn{width:100%;padding:16px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:all .2s;margin-top:8px}
+.auth-btn.primary{background:linear-gradient(135deg,#1DB882,#17a373);color:#fff;box-shadow:0 4px 15px rgba(29,184,130,0.3)}
+.auth-btn.primary:active{transform:scale(0.97)}
+.auth-switch{margin-top:16px;font-size:13px;color:#888}
+.auth-link{color:#1DB882;font-weight:500;cursor:pointer}
+.auth-warning{background:#FFF3CD;border-radius:12px;padding:12px 16px;margin-top:24px;font-size:12px;color:#856404;display:flex;align-items:center;gap:8px;justify-content:center}
+.auth-warning svg{width:16px;height:16px;flex-shrink:0}
+.user-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#f8f8f8;border-bottom:1px solid #eee;font-size:13px;color:#666}
+.user-info{display:flex;align-items:center;gap:6px}
+.logout-btn{background:none;border:none;color:#1DB882;font-size:13px;cursor:pointer;padding:4px 8px;border-radius:6px}
+.logout-btn:active{background:#f0f0f0}
+.log-calories{text-align:right;margin-right:10px}
+.log-cal-value{font-size:15px;font-weight:700;color:#1DB882;display:block}
+.log-cal-unit{font-size:10px;color:#bbb}
+.log-delete{font-size:16px;cursor:pointer;padding:4px;opacity:.5;transition:opacity .15s}
+.log-delete:hover{opacity:1}
+
+/* target presets */
+.preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px}
+.preset-item{background:#f8f8f8;border-radius:12px;padding:16px 8px;text-align:center;cursor:pointer;transition:all .2s;border:2px solid transparent}
+.preset-item:active,.preset-item.selected{border-color:#1DB882;background:#e8faf5}
+.preset-icon{font-size:24px;display:block;margin-bottom:4px}
+.preset-name{font-size:12px;font-weight:600;color:#333;display:block;margin-bottom:2px}
+.preset-detail{font-size:11px;color:#999}
+
+/* target inputs */
+.input-group{margin-bottom:14px}
+.input-label{font-size:13px;color:#666;font-weight:500;display:block;margin-bottom:6px}
+.input-field{width:100%;border:1px solid #e8e8e8;border-radius:10px;padding:10px 14px;font-size:15px;outline:none;transition:border-color .2s}
+.input-field:focus{border-color:#1DB882}
+
+/* tips */
+.tips-card{background:#f8fff8}
+.tip-item{margin-bottom:10px;padding-left:8px;border-left:3px solid #1DB882}
+.tip-item:last-child{margin-bottom:0}
+.tip-text{font-size:12px;color:#666;line-height:1.6}
+
+/* quick action on home */
+.action-section{padding:8px 0 4px}
+
+/* nutrient page badge */
+.badge{background:#FF6B6B;color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;margin-left:6px}
+
+/* nav header */
+.nav-header{background:#1DB882;color:#fff;padding:12px 16px 12px;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.nav-header .nav-title{flex:1;text-align:center}
+.nav-header .nav-btn{font-size:13px;opacity:.9;cursor:pointer}
+
+/* confirm modal */
+.confirm-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:300;display:none;align-items:center;justify-content:center;max-width:480px;margin:0 auto}
+.confirm-modal.show{display:flex}
+.confirm-box{background:#fff;border-radius:16px;padding:24px;width:80%;text-align:center}
+.confirm-title{font-size:16px;font-weight:600;color:#333;display:block;margin-bottom:8px}
+.confirm-desc{font-size:13px;color:#666;display:block;margin-bottom:20px}
+.confirm-actions{display:flex;gap:12px}
+.confirm-actions button{flex:1;padding:10px;border-radius:10px;border:none;font-size:14px;cursor:pointer}
+.confirm-cancel{background:#f5f5f5;color:#666}
+.confirm-ok{background:#FF6B6B;color:#fff}
+
+/* toast */
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;z-index:400;pointer-events:none;transition:opacity .3s;opacity:0}
+.toast.show{opacity:1}
+
+/* date nav */
+.date-nav{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 0;margin-bottom:4px}
+.date-nav .date-btn{width:28px;height:28px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;color:#666;transition:all .15s;border:none}
+.date-nav .date-btn:active{background:#1DB882;color:#fff}
+.date-nav .date-text{font-size:14px;font-weight:600;color:#333;min-width:100px;text-align:center}
+
+/* bottom safe */
+.bottom-safe{height:calc(env(safe-area-inset-bottom, 0px) + 10px)}
+
+/* manual input panel */
+.manual-btn{width:100%;padding:12px;border-radius:12px;background:#f5f5f5;color:#666;font-size:14px;font-weight:500;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;margin-top:12px}
+.manual-btn:active{background:#e8e8e8}
+.manual-btn svg{width:16px;height:16px;stroke:#666}
+.manual-pull-hint{text-align:center;padding:16px 0 8px;color:#bbb;font-size:12px;display:flex;align-items:center;justify-content:center;gap:4px;transition:all .3s}
+.manual-pull-hint.ready{color:#1DB882}
+.manual-pull-arrow{display:inline-block;transition:transform .3s}
+.manual-pull-hint.ready .manual-pull-arrow{transform:rotate(180deg)}
+.manual-tap-zone{padding:24px 16px 12px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.manual-tap-zone:active .tap-zone-content{opacity:.6}
+.tap-zone-content{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tap-zone-icon{font-size:22px;opacity:.5}
+.tap-zone-text{font-size:13px;color:#999}
+.tap-zone-sub{font-size:11px;color:#ccc}
+.tap-zone-arrow{font-size:11px;color:#ccc;margin-top:2px;animation:floatUp 1.5s ease-in-out infinite}
+@keyframes card-entrance{0%{opacity:0;transform:scale(0.8) translateY(30px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes icon-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes floatUp{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-4px);opacity:.8}}
+.manual-panel{background:#fff;border-radius:16px 16px 0 0;padding:20px 20px 100px 20px;margin-top:0;display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;transform:translateY(100%);transition:transform .35s cubic-bezier(0.4,0,0.2,1);box-shadow:0 -4px 20px rgba(0,0,0,0.1)}
+.manual-panel.show{display:block;transform:translateY(0)}
+.manual-panel-title{font-size:15px;font-weight:600;color:#333;margin-bottom:16px;display:flex;align-items:center;gap:6px}
+.manual-mask{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;background:rgba(0,0,0,0.3);opacity:0;pointer-events:none;transition:opacity .3s}
+.manual-mask.show{opacity:1;pointer-events:auto}
+.manual-row{display:flex;gap:10px;margin-bottom:10px}
+.manual-field{flex:1}
+.manual-field .input-label{font-size:12px;color:#999;display:block;margin-bottom:4px}
+.manual-field input{width:100%;border:1px solid #e8e8e8;border-radius:8px;padding:8px 12px;font-size:14px;outline:none;transition:border-color .2s}
+.manual-field input:focus{border-color:#1DB882}
+.manual-hint{font-size:11px;color:#bbb;text-align:center;margin:8px 0 12px}
+
+/* calorie burn animation */
+.calorie-burn-overlay{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:9999;display:none;background:rgba(255,255,255,.0)}
+.calorie-burn-overlay.active{display:block}
+#burnCanvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.confetti-container{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:9999}
+.confetti-particle{position:absolute;width:10px;height:10px;border-radius:2px;animation:confetti-fall 2s ease-out forwards}
+@keyframes confetti-fall{0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(720deg) scale(0)}}
+.calorie-burn-text{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:28px;font-weight:700;color:#FF9500;opacity:0;animation:burn-float 1.5s ease-out forwards;white-space:nowrap;text-shadow:0 2px 8px rgba(255,149,0,.3)}
+.calorie-burn-text .sub{font-size:14px;font-weight:400;color:#888;margin-left:4px}
+@keyframes burn-float{0%{opacity:1;transform:translate(-50%,-50%) scale(0.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}30%{transform:translate(-50%,-70%) scale(1)}60%{opacity:1;transform:translate(-50%,-120%) scale(1)}100%{opacity:0;transform:translate(-50%,-180%) scale(0.9)}}
+@keyframes ring-appear{0%{opacity:0;transform:translate(-50%,-50%) scale(0.2)}60%{transform:translate(-50%,-50%) scale(1.05)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
+/* ===== CALENDAR ===== */
+.calendar-card{margin-top:12px}
+.calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.calendar-title{font-size:16px;font-weight:600;color:#333}
+.calendar-nav{display:flex;align-items:center;gap:8px}
+.cal-nav-btn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f5f5f5;color:#666;cursor:pointer;font-size:16px;transition:all .2s}
+.cal-nav-btn:hover{background:#1DB882;color:#fff}
+.cal-month-label{font-size:13px;color:#666;min-width:80px;text-align:center}
+.calendar-streak{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;background:linear-gradient(135deg,#FFF9E6,#FFE4B5);border-radius:8px;margin-bottom:12px}
+.streak-icon{font-size:18px}
+.streak-text{font-size:13px;color:#8B6914}
+.streak-text b{font-size:18px;color:#FF9500;margin:0 2px}
+.calendar-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
+.cal-weekday{text-align:center;font-size:11px;color:#999;padding:4px 0}
+.calendar-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:13px;border-radius:50%;position:relative;cursor:pointer;transition:all .2s}
+.cal-day.empty{cursor:default}
+.cal-day.other-month{color:#ccc}
+.cal-day.today{font-weight:700;color:#1DB882}
+.cal-day.checked{background:#1DB882;color:#fff}
+.cal-day.checked::after{content:'✓';position:absolute;font-size:11px;color:#FFD700;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,0.3)}
+.cal-day.unchecked{background:#f5f5f5;color:#999}
+.cal-day.future{color:#ccc;cursor:default}
+.cal-day:not(.empty):not(.future):hover{transform:scale(1.1)}
+.calendar-legend{display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:11px;color:#888}
+.legend-item{display:flex;align-items:center;gap:4px}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+.legend-dot.checked{background:#1DB882}
+.legend-dot.unchecked{background:#f5f5f5;border:1px solid #ddd}
+.legend-dot.future{background:transparent;border:1px dashed #ccc}
+
+/* Streak Celebration */
+.streak-celebration{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;pointer-events:none}
+.streak-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:linear-gradient(135deg,#FFD700,#FFA500);border-radius:20px;padding:20px 30px;text-align:center;box-shadow:0 10px 40px rgba(255,150,0,0.4);animation:badge-pop .6s cubic-bezier(0.34,1.56,0.64,1) forwards}
+@keyframes badge-pop{0%{transform:translate(-50%,-50%) scale(0)}60%{transform:translate(-50%,-50%) scale(1.1)}100%{transform:translate(-50%,-50%) scale(1)}}
+.streak-badge-icon{font-size:48px;margin-bottom:8px}
+.streak-badge-text{font-size:16px;font-weight:700;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,0.2)}
+.streak-badge-sub{font-size:12px;color:#fff9e6;margin-top:4px}
+.streak-firework{position:absolute;width:8px;height:8px;border-radius:50%;animation:firework 1s ease-out forwards}
+@keyframes firework{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--fx),var(--fy)) scale(0)}}
+</style>
+</head>
+<body>
+<!-- Age Gate -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-logo">🥗</div>
+    <h1 class="auth-title">落脂程序</h1>
+    <p class="auth-desc">记录落脂的过程，打造资深低脂人群</p>
+
+    <!-- 登录表单 -->
+    <div class="auth-form" id="loginForm">
+      <div class="auth-input-wrap">
+        <span class="auth-input-icon">👤</span>
+        <input class="auth-input" id="loginUser" type="text" placeholder="账号" autocomplete="username">
+      </div>
+      <div class="auth-input-wrap">
+        <span class="auth-input-icon">🔒</span>
+        <input class="auth-input" id="loginPass" type="password" placeholder="密码" autocomplete="current-password">
+      </div>
+      <button class="auth-btn primary" onclick="doLogin()">登 录</button>
+      <div class="auth-switch" onclick="showRegister()">没有账号？<span class="auth-link">立即注册</span></div>
+    </div>
+
+    <!-- 注册表单 -->
+    <div class="auth-form hidden" id="registerForm">
+      <div class="auth-input-wrap">
+        <span class="auth-input-icon">👤</span>
+        <input class="auth-input" id="regUser" type="text" placeholder="账号（至少3位）" autocomplete="username">
+      </div>
+      <div class="auth-input-wrap">
+        <span class="auth-input-icon">🔒</span>
+        <input class="auth-input" id="regPass" type="password" placeholder="密码（至少4位）" autocomplete="new-password">
+      </div>
+      <div class="auth-input-wrap">
+        <span class="auth-input-icon">🔒</span>
+        <input class="auth-input" id="regPass2" type="password" placeholder="确认密码" autocomplete="new-password">
+      </div>
+      <button class="auth-btn primary" onclick="doRegister()">注 册</button>
+      <div class="auth-switch" onclick="showLogin()">已有账号？<span class="auth-link">去登录</span></div>
+    </div>
+
+    <div class="auth-warning">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>本应用仅限18岁以上用户使用</span>
+    </div>
+  </div>
+</div>
+
+<!-- calorie burn animation -->
+<div class="calorie-burn-overlay" id="calorieOverlay">
+  <canvas id="burnCanvas" width="300" height="300"></canvas>
+  <div class="calorie-burn-text" id="calorieText"></div>
+</div>
+
+<!-- Navigation Header -->
+<div class="nav-header">
+  <div class="nav-btn" id="navLeft"></div>
+  <div class="nav-title" id="navTitle">减脂饮食追踪</div>
+  <div class="nav-btn" id="navRight"></div>
+</div>
+
+<!-- ========== PAGE: HOME ========== -->
+<div class="page active" id="pageHome">
+  <div class="greeting-section">
+    <div class="greeting" id="greeting">☀️ 上午好</div>
+    <div class="sub-text" id="homeSubText">今日饮食追踪</div>
+  </div>
+
+  <!-- 未设置目标 -->
+  <div class="card setup-card" id="setupCard" style="display:none">
+    <div class="setup-icon">🎯</div>
+    <div class="setup-title">开始你的减脂之旅</div>
+    <div class="setup-desc">设置每日热量和营养素目标</div>
+    <button class="btn-primary" onclick="goToTab('target')" style="width:80%">设置目标</button>
+  </div>
+
+  <!-- 热量环 -->
+  <div class="card" id="calorieCard" style="display:none">
+    <div class="calorie-ring-wrap">
+      <div class="calorie-ring">
+        <canvas id="calorieCanvas" width="360" height="360" style="width:180px;height:180px"></canvas>
+        <div class="calorie-center">
+          <div class="calorie-label">剩余热量</div>
+          <div class="calorie-value" id="remainCal">0</div>
+          <div class="calorie-unit">kcal</div>
+        </div>
+      </div>
+    </div>
+    <div class="calorie-stats">
+      <div class="stat-item">
+        <div class="stat-label">已摄入</div>
+        <div class="stat-value" id="consumedCal">0</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-label">目标</div>
+        <div class="stat-value" id="targetCal">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 营养素 -->
+  <div class="card" id="nutrientCard" style="display:none">
+    <div class="nutrient-row">
+      <div class="nutrient-info">
+        <span class="nutrient-icon">🥩</span>
+        <span class="nutrient-name">蛋白质</span>
+      </div>
+      <div class="nutrient-bar-bg">
+        <div class="nutrient-bar protein-bar" id="proteinBar" style="width:0%"></div>
+      </div>
+      <div class="nutrient-numbers">
+        <span class="nutrient-consumed" id="proteinConsumed">0g</span>
+        <span class="nutrient-sep">/</span>
+        <span class="nutrient-target" id="proteinTarget">0g</span>
+      </div>
+    </div>
+    <div class="nutrient-row">
+      <div class="nutrient-info">
+        <span class="nutrient-icon">🥑</span>
+        <span class="nutrient-name">脂肪</span>
+      </div>
+      <div class="nutrient-bar-bg">
+        <div class="nutrient-bar fat-bar" id="fatBar" style="width:0%"></div>
+      </div>
+      <div class="nutrient-numbers">
+        <span class="nutrient-consumed" id="fatConsumed">0g</span>
+        <span class="nutrient-sep">/</span>
+        <span class="nutrient-target" id="fatTarget">0g</span>
+      </div>
+    </div>
+    <div class="nutrient-row">
+      <div class="nutrient-info">
+        <span class="nutrient-icon">🌾</span>
+        <span class="nutrient-name">碳水</span>
+      </div>
+      <div class="nutrient-bar-bg">
+        <div class="nutrient-bar carbs-bar" id="carbsBar" style="width:0%"></div>
+      </div>
+      <div class="nutrient-numbers">
+        <span class="nutrient-consumed" id="carbsConsumed">0g</span>
+        <span class="nutrient-sep">/</span>
+        <span class="nutrient-target" id="carbsTarget">0g</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 超标提醒 -->
+  <div class="warning-card" id="warningCard" style="display:none">
+    <span class="warning-icon">⚠️</span>
+    <span class="warning-text">今日热量已达标，注意控制后续饮食</span>
+  </div>
+
+  <!-- 快捷操作 -->
+  <div class="action-section" id="actionSection" style="display:none">
+    <button class="btn-primary" onclick="goToTab('log')">📝 记录饮食</button>
+  </div>
+</div>
+
+<!-- ========== PAGE: LOG ========== -->
+<div class="page" id="pageLog">
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="searchInput" placeholder="搜索食物..." oninput="onSearchInput(this.value)">
+  </div>
+
+  <div class="category-scroll" id="categoryScroll"></div>
+  <div class="food-grid" id="foodGrid"></div>
+
+  <!-- 空白区域点击或上拉打开手动录入 -->
+  <div class="manual-tap-zone" id="tapZone" onclick="openManualPanel()">
+    <div class="tap-zone-content">
+      <div class="tap-zone-icon">✏️</div>
+      <span class="tap-zone-text">点击或上拉打开手动录入</span>
+      <span class="tap-zone-sub">不知道精确数据？直接输入热量和营养素</span>
+    </div>
+    <div class="tap-zone-arrow">↑</div>
+  </div>
+
+  <!-- 上拉提示（触摸设备用，隐藏文字提示由tap-zone承担） -->
+  <div class="manual-pull-hint" id="pullHint" style="padding:4px 0">
+    <span class="manual-pull-arrow">↑</span>
+    <span>继续上拉</span>
+  </div>
+
+  <!-- 手动录入遮罩 -->
+  <div class="manual-mask" id="manualMask" onclick="closeManualPanel()"></div>
+
+  <div class="manual-panel" id="manualPanel">
+    <div class="manual-panel-title">✏️ 手动录入营养数据</div>
+    <div class="manual-field" style="margin-bottom:10px">
+      <label class="input-label">🍔 食物名称（选填）</label>
+      <input id="manualName" type="text" placeholder="例如：炸鸡、奶茶、零食">
+    </div>
+    <div class="manual-row">
+      <div class="manual-field">
+        <label class="input-label">🔥 热量 (kcal)</label>
+        <input id="manualCal" type="number" placeholder="0" oninput="calcManualRest()">
+      </div>
+      <div class="manual-field">
+        <label class="input-label">🥩 蛋白质 (g)</label>
+        <input id="manualPro" type="number" placeholder="0" oninput="calcManualRest()">
+      </div>
+    </div>
+    <div class="manual-row">
+      <div class="manual-field">
+        <label class="input-label">🥑 脂肪 (g)</label>
+        <input id="manualFat" type="number" placeholder="0" oninput="calcManualRest()">
+      </div>
+      <div class="manual-field">
+        <label class="input-label">🌾 碳水 (g)</label>
+        <input id="manualCarbs" type="number" placeholder="0" oninput="calcManualRest()">
+      </div>
+    </div>
+    <div class="manual-hint">只需要填写知道的数值即可，无需全部填写</div>
+    <div class="preview" id="manualPreview" style="display:none;margin-bottom:14px">
+      <span class="preview-title">预览</span>
+      <div class="preview-grid">
+        <div class="preview-item">
+          <span class="preview-value" id="mPrevCal">0</span>
+          <span class="preview-label">kcal</span>
+        </div>
+        <div class="preview-item">
+          <span class="preview-value protein-color" id="mPrevPro">0</span>
+          <span class="preview-label">蛋白质g</span>
+        </div>
+        <div class="preview-item">
+          <span class="preview-value fat-color" id="mPrevFat">0</span>
+          <span class="preview-label">脂肪g</span>
+        </div>
+        <div class="preview-item">
+          <span class="preview-value carbs-color" id="mPrevCarbs">0</span>
+          <span class="preview-label">碳水g</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="confirmManualAdd()">确认记录</button>
+  </div>
+</div>
+
+<!-- ========== PAGE: HISTORY ========== -->
+<div class="page" id="pageHistory">
+  <div class="date-nav">
+    <button class="date-btn" onclick="changeDate(-1)">‹</button>
+    <span class="date-text" id="historyDate">今天</span>
+    <button class="date-btn" onclick="changeDate(1)">›</button>
+  </div>
+
+  <!-- 汇总 -->
+  <div class="card summary-card" id="historySummary">
+    <div class="summary-row">
+      <div class="summary-item">
+        <span class="summary-icon">🔥</span>
+        <span class="summary-value" id="histConsumedCal">0</span>
+        <span class="summary-label">已摄入 kcal</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-item">
+        <span class="summary-icon">🎯</span>
+        <span class="summary-value remaining-color" id="histRemainingCal">0</span>
+        <span class="summary-label">剩余 kcal</span>
+      </div>
+    </div>
+    <div class="summary-bars">
+      <div class="summary-bar-row">
+        <span class="bar-label">蛋白质</span>
+        <div class="bar-bg"><div class="bar-fill protein-bar" id="histProteinBar" style="width:0%"></div></div>
+        <span class="bar-text" id="histProteinText">0/0g</span>
+      </div>
+      <div class="summary-bar-row">
+        <span class="bar-label">脂肪</span>
+        <div class="bar-bg"><div class="bar-fill fat-bar" id="histFatBar" style="width:0%"></div></div>
+        <span class="bar-text" id="histFatText">0/0g</span>
+      </div>
+      <div class="summary-bar-row">
+        <span class="bar-label">碳水</span>
+        <div class="bar-bg"><div class="bar-fill carbs-bar" id="histCarbsBar" style="width:0%"></div></div>
+        <span class="bar-text" id="histCarbsText">0/0g</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 空状态 -->
+  <div class="empty-state" id="historyEmpty" style="display:none">
+    <span class="icon">📋</span>
+    <span class="text">今天还没有饮食记录</span>
+    <span class="hint" onclick="goToTab('log')">去记录 →</span>
+  </div>
+
+  <!-- 记录列表 -->
+  <div class="card" id="historyList">
+    <div class="list-header">
+      <span class="card-title">饮食记录</span>
+      <span class="clear-btn" onclick="showClearConfirm()">清空</span>
+    </div>
+    <div class="log-list" id="logList"></div>
+  </div>
+</div>
+
+<!-- ========== PAGE: TARGET ========== -->
+<div class="page" id="pageTarget">
+  <div class="card" style="text-align:center">
+    <span class="card-title" style="font-size:18px">每日营养目标</span>
+    <span class="card-desc">设置你每天需要摄入的热量和营养素</span>
+  </div>
+
+  <!-- 预设 -->
+  <div class="card">
+    <span class="card-title">快捷预设</span>
+    <div class="preset-grid">
+      <div class="preset-item" onclick="onPreset('lose_fast')" id="preset1">
+        <span class="preset-icon">🔥</span>
+        <span class="preset-name">快速减脂</span>
+        <span class="preset-detail">1400 kcal</span>
+      </div>
+      <div class="preset-item" onclick="onPreset('lose_normal')" id="preset2">
+        <span class="preset-icon">💪</span>
+        <span class="preset-name">温和减脂</span>
+        <span class="preset-detail">1700 kcal</span>
+      </div>
+      <div class="preset-item" onclick="onPreset('maintain')" id="preset3">
+        <span class="preset-icon">⚖️</span>
+        <span class="preset-name">维持体重</span>
+        <span class="preset-detail">2200 kcal</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义 -->
+  <div class="card">
+    <span class="card-title">自定义目标</span>
+    <div class="input-group">
+      <label class="input-label">🔥 每日热量 (kcal)</label>
+      <input class="input-field" id="tCalories" type="number" placeholder="例如: 1800">
+    </div>
+    <div class="input-group">
+      <label class="input-label">🥩 蛋白质 (g)</label>
+      <input class="input-field" id="tProtein" type="number" placeholder="例如: 150">
+    </div>
+    <div class="input-group">
+      <label class="input-label">🥑 脂肪 (g)</label>
+      <input class="input-field" id="tFat" type="number" placeholder="例如: 65">
+    </div>
+    <div class="input-group">
+      <label class="input-label">🌾 碳水化合物 (g)</label>
+      <input class="input-field" id="tCarbs" type="number" placeholder="例如: 200">
+    </div>
+    <button class="btn-primary" onclick="saveTarget()">保存目标</button>
+  </div>
+
+  <!-- 打卡日历 -->
+  <div class="card calendar-card">
+    <div class="calendar-header">
+      <span class="calendar-title">📅 打卡日历</span>
+      <div class="calendar-nav">
+        <span class="cal-nav-btn" onclick="changeMonth(-1)">‹</span>
+        <span class="cal-month-label" id="calMonthLabel">2026年4月</span>
+        <span class="cal-nav-btn" onclick="changeMonth(1)">›</span>
+      </div>
+    </div>
+    <div class="calendar-streak" id="calendarStreak">
+      <span class="streak-icon">🔥</span>
+      <span class="streak-text">连续打卡 <b id="streakCount">0</b> 天</span>
+    </div>
+    <div class="calendar-weekdays">
+      <span class="cal-weekday">日</span>
+      <span class="cal-weekday">一</span>
+      <span class="cal-weekday">二</span>
+      <span class="cal-weekday">三</span>
+      <span class="cal-weekday">四</span>
+      <span class="cal-weekday">五</span>
+      <span class="cal-weekday">六</span>
+    </div>
+    <div class="calendar-days" id="calendarDays">
+      <!-- Days will be rendered here -->
+    </div>
+    <div class="calendar-legend">
+      <span class="legend-item"><span class="legend-dot checked"></span>达标</span>
+      <span class="legend-item"><span class="legend-dot unchecked"></span>未达标</span>
+      <span class="legend-item"><span class="legend-dot future"></span>未来</span>
+    </div>
+  </div>
+
+  <!-- 贴士 -->
+  <div class="card tips-card">
+    <span class="card-title">💡 减脂小贴士</span>
+    <div class="tip-item"><span class="tip-text">减脂期建议每日热量缺口 300-500 kcal</span></div>
+    <div class="tip-item"><span class="tip-text">蛋白质建议 1.5-2g / 每公斤体重</span></div>
+    <div class="tip-item"><span class="tip-text">脂肪不低于 0.8g / 每公斤体重</span></div>
+    <div class="tip-item"><span class="tip-text">碳水是主要能量来源，不必完全戒断</span></div>
+  </div>
+</div>
+
+<!-- ========== DETAIL PANEL ========== -->
+<div class="mask" id="detailMask" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-header">
+    <span class="detail-food-icon" id="detailIcon">🍚</span>
+    <span class="detail-food-name" id="detailName">白米饭</span>
+    <span class="detail-close" onclick="closeDetail()">✕</span>
+  </div>
+  <div class="detail-nutrition">
+    <div class="detail-nut-item">
+      <span class="detail-nut-value calories-color" id="detailCal">116</span>
+      <span class="detail-nut-label">kcal/100g</span>
+    </div>
+    <div class="detail-nut-item">
+      <span class="detail-nut-value protein-color" id="detailPro">2.6g</span>
+      <span class="detail-nut-label">蛋白质</span>
+    </div>
+    <div class="detail-nut-item">
+      <span class="detail-nut-value fat-color" id="detailFat">0.3g</span>
+      <span class="detail-nut-label">脂肪</span>
+    </div>
+    <div class="detail-nut-item">
+      <span class="detail-nut-value carbs-color" id="detailCarbs">25.9g</span>
+      <span class="detail-nut-label">碳水</span>
+    </div>
+  </div>
+  <div class="quantity-section">
+    <span class="quantity-label">摄入量 (克)</span>
+    <input class="quantity-input" id="qtyInput" type="number" value="100" placeholder="输入克数" oninput="updatePreview()">
+    <div class="quick-qty">
+      <span class="qty-chip" onclick="setQty(50)">50g</span>
+      <span class="qty-chip active" onclick="setQty(100)">100g</span>
+      <span class="qty-chip" onclick="setQty(150)">150g</span>
+      <span class="qty-chip" onclick="setQty(200)">200g</span>
+      <span class="qty-chip" onclick="setQty(250)">250g</span>
+      <span class="qty-chip" onclick="setQty(300)">300g</span>
+    </div>
+  </div>
+  <div class="preview" id="preview">
+    <span class="preview-title">本次摄入预览</span>
+    <div class="preview-grid">
+      <div class="preview-item">
+        <span class="preview-value" id="prevCal">116.0</span>
+        <span class="preview-label">kcal</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-value protein-color" id="prevPro">2.6</span>
+        <span class="preview-label">蛋白质g</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-value fat-color" id="prevFat">0.3</span>
+        <span class="preview-label">脂肪g</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-value carbs-color" id="prevCarbs">25.9</span>
+        <span class="preview-label">碳水g</span>
+      </div>
+    </div>
+  </div>
+  <button class="btn-primary" onclick="confirmAdd()">确认记录</button>
+</div>
+
+<!-- ========== CONFIRM MODAL ========== -->
+<div class="confirm-modal" id="confirmModal">
+  <div class="confirm-box">
+    <span class="confirm-title" id="confirmTitle">确认删除</span>
+    <span class="confirm-desc" id="confirmDesc">确定要删除这条记录吗？</span>
+    <div class="confirm-actions">
+      <button class="confirm-cancel" onclick="hideConfirm()">取消</button>
+      <button class="confirm-ok" id="confirmOk" onclick="confirmOk()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TOAST ========== -->
+<div class="toast" id="toast"></div>
+
+<!-- ========== TAB BAR ========== -->
+<div class="user-bar">
+  <span class="user-info" id="userInfo">👤 未登录</span>
+  <button class="logout-btn" id="logoutBtn" onclick="doLogout()" style="display:none">退出</button>
+</div>
+<div class="tab-bar">
+  <button class="tab-item active" onclick="goToTab('home')" id="tabHome">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>首页</span>
+  </button>
+  <button class="tab-item" onclick="goToTab('log')" id="tabLog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    <span>记录</span>
+  </button>
+  <button class="tab-item" onclick="goToTab('history')" id="tabHistory">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    <span>明细</span>
+  </button>
+  <button class="tab-item" onclick="goToTab('target')" id="tabTarget">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+    <span>目标</span>
+  </button>
+</div>
+<div class="bottom-safe"></div>
+
+<script>
+// ===== AUTH SYSTEM =====
+let currentUser = null;
+
+// Check localStorage availability
+function isLocalStorageAvailable() {
+  try {
+    const test = '__test__';
+    localStorage.setItem(test, test);
+    localStorage.removeItem(test);
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+if(!isLocalStorageAvailable()) {
+  alert('您的浏览器禁用了本地存储，数据将无法保存！请关闭无痕模式或允许存储。');
+}
+
+// Simple hash function (not cryptographically secure, but enough for demo)
+function simpleHash(str) {
+  let hash = 0;
+  for(let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash;
+  }
+  return hash.toString(16);
+}
+
+// User-prefixed storage
+function userKey(key) {
+  if(!currentUser) return key;
+  return currentUser + '_' + key;
+}
+
+function getUserItem(key) {
+  return localStorage.getItem(userKey(key));
+}
+
+function setUserItem(key, value) {
+  localStorage.setItem(userKey(key), value);
+}
+
+// Auth functions
+function showLogin() {
+  document.getElementById('loginForm').classList.remove('hidden');
+  document.getElementById('registerForm').classList.add('hidden');
+}
+
+function showRegister() {
+  document.getElementById('loginForm').classList.add('hidden');
+  document.getElementById('registerForm').classList.remove('hidden');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+function doLogin() {
+  console.log('doLogin called');
+  try {
+    const userEl = document.getElementById('loginUser');
+    const passEl = document.getElementById('loginPass');
+    
+    if(!userEl || !passEl) {
+      showToast('页面加载错误');
+      console.error('Elements not found');
+      return;
+    }
+    
+    const user = userEl.value.trim();
+    const pass = passEl.value;
+    
+    console.log('User:', user, 'Pass length:', pass.length);
+    
+    if(!user || !pass) {
+      showToast('请输入账号和密码');
+      return;
+    }
+    
+    const users = JSON.parse(localStorage.getItem('fatTrackerUsers') || '{}');
+    const hash = simpleHash(pass);
+    
+    console.log('Registered users:', Object.keys(users));
+    console.log('Input hash:', hash, 'Stored hash:', users[user]);
+    
+    if(!users[user]) {
+      showToast('账号不存在');
+      return;
+    }
+    
+    if(users[user] !== hash) {
+      showToast('密码错误');
+      return;
+    }
+    
+    // Login success
+    currentUser = user;
+    localStorage.setItem('fatTrackerCurrentUser', user);
+    document.getElementById('authOverlay').classList.add('hidden');
+    updateUserInfo();
+    init();
+    showToast('登录成功');
+  } catch(e) {
+    showToast('登录出错: ' + e.message);
+    console.error('Login error:', e);
+  }
+}
+
+function doRegister() {
+  try {
+    const user = document.getElementById('regUser').value.trim();
+    const pass = document.getElementById('regPass').value;
+    const pass2 = document.getElementById('regPass2').value;
+    
+    if(!user || !pass || !pass2) {
+      showToast('请填写所有字段');
+      return;
+    }
+    
+    if(user.length < 3) {
+      showToast('账号至少3个字符');
+      return;
+    }
+    
+    if(pass.length < 4) {
+      showToast('密码至少4位');
+      return;
+    }
+    
+    if(pass !== pass2) {
+      showToast('两次密码不一致');
+      return;
+    }
+    
+    const users = JSON.parse(localStorage.getItem('fatTrackerUsers') || '{}');
+    
+    if(users[user]) {
+      showToast('账号已存在');
+      return;
+    }
+    
+    users[user] = simpleHash(pass);
+    localStorage.setItem('fatTrackerUsers', JSON.stringify(users));
+    
+    // 自动登录新注册用户
+    currentUser = user;
+    localStorage.setItem('fatTrackerCurrentUser', user);
+    document.getElementById('authOverlay').classList.add('hidden');
+    updateUserInfo();
+    init();
+    showToast('注册成功，欢迎 ' + user);
+  } catch(e) {
+    showToast('注册出错: ' + e.message);
+    console.error('Register error:', e);
+  }
+}
+
+function doLogout() {
+  currentUser = null;
+  localStorage.removeItem('fatTrackerCurrentUser');
+  document.getElementById('authOverlay').classList.remove('hidden');
+  document.getElementById('userInfo').textContent = '👤 未登录';
+  document.getElementById('logoutBtn').style.display = 'none';
+  // Clear login fields
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+function updateUserInfo() {
+  if(currentUser) {
+    document.getElementById('userInfo').textContent = '👤 ' + currentUser;
+    document.getElementById('logoutBtn').style.display = 'block';
+  }
+}
+
+function initAuth() {
+  try {
+    const savedUser = localStorage.getItem('fatTrackerCurrentUser');
+    if(savedUser) {
+      currentUser = savedUser;
+      document.getElementById('authOverlay').classList.add('hidden');
+      updateUserInfo();
+      return true;
+    }
+    return false;
+  } catch(e) {
+    console.error('initAuth error:', e);
+    return false;
+  }
+}
+
+function exitApp() {
+  document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#1a1a2e;color:#fff;font-size:18px;text-align:center;padding:20px;">感谢您的诚实<br>请在成年后使用本应用</div>';
+}
+
+// ===== FOOD DATABASE =====
+const FOODS = [
+  {name:'白米饭',category:'主食',calories:116,protein:2.6,fat:0.3,carbs:25.9,icon:'🍚'},
+  {name:'馒头',category:'主食',calories:221,protein:7.0,fat:1.1,carbs:45.7,icon:'🍞'},
+  {name:'面条(煮)',category:'主食',calories:110,protein:3.5,fat:0.1,carbs:24.3,icon:'🍜'},
+  {name:'全麦面包',category:'主食',calories:246,protein:8.5,fat:3.5,carbs:46.1,icon:'🍞'},
+  {name:'燕麦片',category:'主食',calories:367,protein:15.0,fat:6.7,carbs:61.6,icon:'🥣'},
+  {name:'红薯',category:'主食',calories:86,protein:1.6,fat:0.2,carbs:20.1,icon:'🍠'},
+  {name:'玉米',category:'主食',calories:112,protein:4.0,fat:1.2,carbs:22.8,icon:'🌽'},
+  {name:'紫薯',category:'主食',calories:82,protein:1.3,fat:0.1,carbs:18.8,icon:'🍠'},
+  {name:'糯米',category:'主食',calories:348,protein:7.3,fat:1.0,carbs:78.3,icon:'🍚'},
+  {name:'杂粮饭',category:'主食',calories:124,protein:3.2,fat:0.8,carbs:26.1,icon:'🍚'},
+  {name:'鸡胸肉',category:'肉类',calories:133,protein:31.4,fat:1.2,carbs:0,icon:'🍗'},
+  {name:'鸡腿肉',category:'肉类',calories:181,protein:26.4,fat:8.0,carbs:0,icon:'🍗'},
+  {name:'瘦牛肉',category:'肉类',calories:125,protein:19.9,fat:4.2,carbs:2.0,icon:'🥩'},
+  {name:'牛腩',category:'肉类',calories:332,protein:17.1,fat:28.8,carbs:0,icon:'🥩'},
+  {name:'猪瘦肉',category:'肉类',calories:143,protein:20.3,fat:6.2,carbs:1.5,icon:'🥩'},
+  {name:'猪排骨',category:'肉类',calories:264,protein:16.7,fat:21.0,carbs:1.0,icon:'🍖'},
+  {name:'虾仁',category:'肉类',calories:93,protein:18.6,fat:0.8,carbs:2.8,icon:'🦐'},
+  {name:'三文鱼',category:'肉类',calories:139,protein:17.2,fat:7.8,carbs:0,icon:'🐟'},
+  {name:'鲈鱼',category:'肉类',calories:105,protein:18.6,fat:3.4,carbs:0,icon:'🐟'},
+  {name:'鸭肉',category:'肉类',calories:240,protein:15.5,fat:19.7,carbs:0.1,icon:'🦆'},
+  {name:'鸡蛋(煮)',category:'蛋奶',calories:144,protein:13.3,fat:8.8,carbs:2.8,icon:'🥚'},
+  {name:'鸡蛋清',category:'蛋奶',calories:48,protein:11.6,fat:0.1,carbs:0.7,icon:'🥚'},
+  {name:'牛奶',category:'蛋奶',calories:54,protein:3.0,fat:3.2,carbs:3.4,icon:'🥛'},
+  {name:'酸奶(原味)',category:'蛋奶',calories:72,protein:3.1,fat:2.7,carbs:9.3,icon:'🥛'},
+  {name:'豆腐',category:'蛋奶',calories:81,protein:8.1,fat:3.7,carbs:4.2,icon:'🧈'},
+  {name:'豆浆',category:'蛋奶',calories:31,protein:3.0,fat:1.6,carbs:1.2,icon:'🥛'},
+  {name:'西兰花',category:'蔬菜',calories:34,protein:4.1,fat:0.6,carbs:4.3,icon:'🥦'},
+  {name:'菠菜',category:'蔬菜',calories:24,protein:2.6,fat:0.3,carbs:3.6,icon:'🥬'},
+  {name:'番茄',category:'蔬菜',calories:15,protein:0.9,fat:0.2,carbs:3.3,icon:'🍅'},
+  {name:'黄瓜',category:'蔬菜',calories:15,protein:0.8,fat:0.2,carbs:2.9,icon:'🥒'},
+  {name:'生菜',category:'蔬菜',calories:13,protein:1.3,fat:0.3,carbs:2.1,icon:'🥬'},
+  {name:'胡萝卜',category:'蔬菜',calories:37,protein:1.0,fat:0.2,carbs:8.1,icon:'🥕'},
+  {name:'白菜',category:'蔬菜',calories:17,protein:1.5,fat:0.1,carbs:3.2,icon:'🥬'},
+  {name:'芹菜',category:'蔬菜',calories:14,protein:0.8,fat:0.1,carbs:3.9,icon:'🥬'},
+  {name:'茄子',category:'蔬菜',calories:21,protein:1.1,fat:0.2,carbs:4.6,icon:'🍆'},
+  {name:'青椒',category:'蔬菜',calories:22,protein:1.0,fat:0.2,carbs:5.4,icon:'🫑'},
+  {name:'苹果',category:'水果',calories:53,protein:0.2,fat:0.2,carbs:13.5,icon:'🍎'},
+  {name:'香蕉',category:'水果',calories:93,protein:1.4,fat:0.2,carbs:22.3,icon:'🍌'},
+  {name:'橙子',category:'水果',calories:48,protein:0.8,fat:0.2,carbs:11.1,icon:'🍊'},
+  {name:'葡萄',category:'水果',calories:44,protein:0.5,fat:0.2,carbs:10.3,icon:'🍇'},
+  {name:'西瓜',category:'水果',calories:25,protein:0.5,fat:0.1,carbs:5.8,icon:'🍉'},
+  {name:'猕猴桃',category:'水果',calories:56,protein:0.8,fat:0.6,carbs:11.9,icon:'🥝'},
+  {name:'草莓',category:'水果',calories:30,protein:1.0,fat:0.2,carbs:7.1,icon:'🍓'},
+  {name:'蓝莓',category:'水果',calories:57,protein:0.7,fat:0.3,carbs:14.5,icon:'🫐'},
+  {name:'杏仁',category:'坚果',calories:578,protein:22.0,fat:45.4,carbs:19.7,icon:'🥜'},
+  {name:'核桃',category:'坚果',calories:627,protein:14.9,fat:58.8,carbs:19.1,icon:'🥜'},
+  {name:'花生',category:'坚果',calories:563,protein:24.8,fat:44.3,carbs:21.7,icon:'🥜'},
+  {name:'腰果',category:'坚果',calories:559,protein:17.3,fat:36.7,carbs:41.6,icon:'🥜'},
+  {name:'可乐',category:'饮品',calories:43,protein:0,fat:0,carbs:10.6,icon:'🥤'},
+  {name:'拿铁咖啡',category:'饮品',calories:40,protein:2.5,fat:1.5,carbs:4.5,icon:'☕'},
+  {name:'美式咖啡',category:'饮品',calories:2,protein:0.1,fat:0,carbs:0,icon:'☕'},
+  {name:'绿茶',category:'饮品',calories:1,protein:0.2,fat:0,carbs:0,icon:'🍵'},
+  {name:'橄榄油',category:'调料',calories:899,protein:0,fat:99.9,carbs:0,icon:'🫒'},
+  {name:'蜂蜜',category:'调料',calories:321,protein:0.4,fat:0,carbs:82.4,icon:'🍯'},
+];
+
+const CATEGORIES = ['全部', ...new Set(FOODS.map(f=>f.category))];
+const QUICK_QTYS = [50,100,150,200,250,300];
+const PRESETS = {
+  lose_fast:  {calories:1400,protein:140,fat:45,carbs:130},
+  lose_normal:{calories:1700,protein:150,fat:55,carbs:170},
+  maintain:   {calories:2200,protein:160,fat:70,carbs:260}
+};
+
+// ===== STATE =====
+let currentTab = 'home';
+let currentCategory = '全部';
+let searchKeyword = '';
+let selectedFood = null;
+let historyDateOffset = 0; // 0=today, -1=yesterday, etc.
+let confirmCallback = null;
+let canvasReady = false;
+
+// ===== STORAGE =====
+function getTodayKey(d) {
+  const dt = d || new Date();
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+
+function getTargets() {
+  const t = JSON.parse(getUserItem('dailyTargets') || 'null');
+  return t || {calories:2000,protein:150,fat:65,carbs:250};
+}
+
+function setTargets(t) {
+  setUserItem('dailyTargets', JSON.stringify(t));
+}
+
+function getLogs(dateKey) {
+  const all = JSON.parse(getUserItem('foodLogs') || '{}');
+  return all[dateKey] || [];
+}
+
+function getLogsForDate(dateKey) {
+  const all = JSON.parse(getUserItem('foodLogs') || '{}');
+  return all[dateKey] || [];
+}
+
+function setLogsForDate(dateKey, logs) {
+  const all = JSON.parse(getUserItem('foodLogs') || '{}');
+  all[dateKey] = logs;
+  setUserItem('foodLogs', JSON.stringify(all));
+}
+
+function addFoodLog(entry, dateKey) {
+  const all = JSON.parse(getUserItem('foodLogs') || '{}');
+  if (!all[dateKey]) all[dateKey] = [];
+  all[dateKey].push({
+    ...entry,
+    id: Date.now(),
+    time: new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})
+  });
+  setUserItem('foodLogs', JSON.stringify(all));
+}
+
+function removeFoodLog(id, dateKey) {
+  const all = JSON.parse(getUserItem('foodLogs') || '{}');
+  if (all[dateKey]) {
+    all[dateKey] = all[dateKey].filter(item => item.id !== id);
+    setUserItem('foodLogs', JSON.stringify(all));
+  }
+}
+
+function getSummary(dateKey) {
+  const targets = getTargets();
+  const logs = getLogs(dateKey);
+  const consumed = logs.reduce((s,item)=>({
+    calories:s.calories+(item.calories||0),
+    protein:s.protein+(item.protein||0),
+    fat:s.fat+(item.fat||0),
+    carbs:s.carbs+(item.carbs||0)
+  }),{calories:0,protein:0,fat:0,carbs:0});
+  return {
+    targets,
+    consumed,
+    remaining:{
+      calories:Math.max(0,targets.calories-consumed.calories),
+      protein:Math.max(0,targets.protein-consumed.protein),
+      fat:Math.max(0,targets.fat-consumed.fat),
+      carbs:Math.max(0,targets.carbs-consumed.carbs)
+    },
+    percentage:{
+      calories:Math.min(100,(consumed.calories/targets.calories)*100),
+      protein:Math.min(100,(consumed.protein/targets.protein)*100),
+      fat:Math.min(100,(consumed.fat/targets.fat)*100),
+      carbs:Math.min(100,(consumed.carbs/targets.carbs)*100)
+    }
+  };
+}
+
+function getHistoryDateKey() {
+  const d = new Date();
+  d.setDate(d.getDate() + historyDateOffset);
+  return getTodayKey(d);
+}
+
+// ===== GREETING =====
+function getGreeting() {
+  const h = new Date().getHours();
+  if(h<6) return '🌙 夜深了';
+  if(h<9) return '🌅 早上好';
+  if(h<12) return '☀️ 上午好';
+  if(h<14) return '🍱 中午好';
+  if(h<18) return '🌤 下午好';
+  if(h<22) return '🌆 晚上好';
+  return '🌙 夜深了';
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+// ===== CONFIRM MODAL =====
+function showConfirm(title, desc, okText, cb) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmDesc').textContent = desc;
+  document.getElementById('confirmOk').textContent = okText || '确定';
+  document.getElementById('confirmModal').classList.add('show');
+  confirmCallback = cb;
+}
+function hideConfirm() {
+  document.getElementById('confirmModal').classList.remove('show');
+  confirmCallback = null;
+}
+function confirmOk() {
+  const cb = confirmCallback;
+  document.getElementById('confirmModal').classList.remove('show');
+  confirmCallback = null;
+  if(cb) cb();
+}
+document.getElementById('confirmModal').addEventListener('click',function(e){
+  if(e.target===this) hideConfirm();
+});
+
+// ===== CALORIE RING =====
+function drawRing(pct) {
+  const canvas = document.getElementById('calorieCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = 180, h = 180, dpr = window.devicePixelRatio || 1;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0,0,w,h);
+  const cx = w/2, cy = h/2, r = Math.max(1, Math.min(w,h)/2 - 16);
+  const cap = 14;
+
+  // layer 1: orange bg ring (always full circle, represents total)
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.strokeStyle='#FF9500';
+  ctx.lineWidth=cap;
+  ctx.lineCap='round';
+  ctx.stroke();
+
+  // layer 2: green progress ring (overlays orange from start)
+  const clampedPct = Math.min(pct, 100);
+  if(clampedPct > 0) {
+    const start = -Math.PI/2;
+    const end = start + (Math.PI*2 * clampedPct / 100);
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,start,end);
+    const grad = ctx.createLinearGradient(0,0,w,h);
+    grad.addColorStop(0,'#1DB882');
+    grad.addColorStop(1,'#17a373');
+    ctx.strokeStyle=grad;
+    ctx.lineWidth=cap;
+    ctx.lineCap='round';
+    ctx.stroke();
+  }
+
+  // celebration when full
+  if(pct >= 100 && !window.__ringCelebrated) {
+    window.__ringCelebrated = true;
+    setTimeout(()=>showCelebration(), 300);
+  }
+  if(pct < 100) window.__ringCelebrated = false;
+}
+
+function showCelebration() {
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+  const colors = ['#FF9500','#FFD60A','#1DB882','#FF6B6B','#4ECDC4','#FF6EB4'];
+  for(let i=0; i<50; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-particle';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    const angle = Math.random()*360;
+    const dist = 80 + Math.random()*200;
+    p.style.setProperty('--tx', `${Math.cos(angle*Math.PI/180)*dist}px`);
+    p.style.setProperty('--ty', `${Math.sin(angle*Math.PI/180)*dist}px`);
+    p.style.animationDelay = `${Math.random()*0.3}s`;
+    container.appendChild(p);
+  }
+  // add ring glow pulse
+  const ring = document.getElementById('calorieCanvas');
+  if(ring) {
+    ring.style.filter = 'drop-shadow(0 0 12px #1DB882)';
+    setTimeout(()=>ring.style.filter='', 1500);
+  }
+  setTimeout(()=>container.remove(), 2500);
+}
+
+// ===== RENDER HOME =====
+function renderHome() {
+  const targets = getTargets();
+  const hasTargets = targets.calories > 0;
+  const summary = getSummary(getTodayKey());
+
+  document.getElementById('greeting').textContent = getGreeting();
+
+  const setupCard = document.getElementById('setupCard');
+  const calorieCard = document.getElementById('calorieCard');
+  const nutrientCard = document.getElementById('nutrientCard');
+  const warningCard = document.getElementById('warningCard');
+  const actionSection = document.getElementById('actionSection');
+
+  if(!hasTargets) {
+    setupCard.style.display='block';
+    calorieCard.style.display='none';
+    nutrientCard.style.display='none';
+    warningCard.style.display='none';
+    actionSection.style.display='none';
+    document.getElementById('homeSubText').textContent='点击下方设置今日目标';
+    return;
+  }
+
+  setupCard.style.display='none';
+  calorieCard.style.display='block';
+  nutrientCard.style.display='block';
+  actionSection.style.display='block';
+  document.getElementById('homeSubText').textContent='今日饮食追踪';
+
+  // calorie ring
+  setTimeout(()=>drawRing(summary.percentage.calories),50);
+  document.getElementById('remainCal').textContent = Math.round(summary.remaining.calories);
+  document.getElementById('consumedCal').textContent = Math.round(summary.consumed.calories);
+  document.getElementById('targetCal').textContent = Math.round(summary.targets.calories);
+
+  // nutrients
+  document.getElementById('proteinBar').style.width = summary.percentage.protein+'%';
+  document.getElementById('fatBar').style.width = summary.percentage.fat+'%';
+  document.getElementById('carbsBar').style.width = summary.percentage.carbs+'%';
+  document.getElementById('proteinConsumed').textContent = summary.consumed.protein.toFixed(1)+'g';
+  document.getElementById('fatConsumed').textContent = summary.consumed.fat.toFixed(1)+'g';
+  document.getElementById('carbsConsumed').textContent = summary.consumed.carbs.toFixed(1)+'g';
+  document.getElementById('proteinTarget').textContent = summary.targets.protein+'g';
+  document.getElementById('fatTarget').textContent = summary.targets.fat+'g';
+  document.getElementById('carbsTarget').textContent = summary.targets.carbs+'g';
+
+  // warning
+  warningCard.style.display = summary.percentage.calories >= 100 ? 'flex' : 'none';
+}
+
+// ===== RENDER LOG =====
+function renderCategories() {
+  const el = document.getElementById('categoryScroll');
+  el.innerHTML = CATEGORIES.map(c =>
+    `<span class="category-tag${c===currentCategory?' active':''}" onclick="onCategoryTap('${c}')">${c}</span>`
+  ).join('');
+}
+
+function renderFoodGrid() {
+  let filtered = FOODS;
+  if(currentCategory !== '全部') filtered = filtered.filter(f=>f.category===currentCategory);
+  if(searchKeyword) filtered = filtered.filter(f=>f.name.includes(searchKeyword));
+
+  const el = document.getElementById('foodGrid');
+  el.innerHTML = filtered.map((f,i) =>
+    `<div class="food-item" onclick="onFoodTap(${FOODS.indexOf(f)})">
+      <span class="food-icon">${f.icon}</span>
+      <span class="food-name">${f.name}</span>
+      <span class="food-cal">${f.calories}kcal</span>
+      <span class="food-per">/100g</span>
+    </div>`
+  ).join('');
+}
+
+function onSearchInput(val) {
+  searchKeyword = val;
+  renderFoodGrid();
+}
+
+function onCategoryTap(cat) {
+  currentCategory = cat;
+  renderCategories();
+  renderFoodGrid();
+}
+
+// ===== DETAIL PANEL =====
+function onFoodTap(idx) {
+  selectedFood = FOODS[idx];
+  document.getElementById('detailIcon').textContent = selectedFood.icon;
+  document.getElementById('detailName').textContent = selectedFood.name;
+  document.getElementById('detailCal').textContent = selectedFood.calories;
+  document.getElementById('detailPro').textContent = selectedFood.protein+'g';
+  document.getElementById('detailFat').textContent = selectedFood.fat+'g';
+  document.getElementById('detailCarbs').textContent = selectedFood.carbs+'g';
+  document.getElementById('qtyInput').value = '100';
+  updatePreview();
+  document.getElementById('detailPanel').classList.add('show');
+  document.getElementById('detailMask').style.display='block';
+  // quick qty chips
+  document.querySelectorAll('.qty-chip').forEach((el,i)=>{
+    el.classList.toggle('active', QUICK_QTYS[i]===100);
+  });
+}
+
+function setQty(qty) {
+  document.getElementById('qtyInput').value = qty;
+  document.querySelectorAll('.qty-chip').forEach(el=>{
+    el.classList.toggle('active', parseInt(el.textContent)===qty);
+  });
+  updatePreview();
+}
+
+function updatePreview() {
+  if(!selectedFood) return;
+  const qty = parseFloat(document.getElementById('qtyInput').value) || 0;
+  const ratio = qty/100;
+  document.getElementById('prevCal').textContent = (selectedFood.calories*ratio).toFixed(1);
+  document.getElementById('prevPro').textContent = (selectedFood.protein*ratio).toFixed(1);
+  document.getElementById('prevFat').textContent = (selectedFood.fat*ratio).toFixed(1);
+  document.getElementById('prevCarbs').textContent = (selectedFood.carbs*ratio).toFixed(1);
+}
+
+function closeDetail() {
+  document.getElementById('detailPanel').classList.remove('show');
+  document.getElementById('detailMask').style.display='none';
+  selectedFood = null;
+}
+
+function confirmAdd() {
+  if(!selectedFood) return;
+  const qty = parseFloat(document.getElementById('qtyInput').value);
+  if(!qty || qty<=0) { showToast('请输入有效克数'); return; }
+  const ratio = qty/100;
+  addFoodLog({
+    name: selectedFood.name,
+    icon: selectedFood.icon,
+    quantity: qty,
+    calories: Math.round(selectedFood.calories*ratio*10)/10,
+    protein: Math.round(selectedFood.protein*ratio*10)/10,
+    fat: Math.round(selectedFood.fat*ratio*10)/10,
+    carbs: Math.round(selectedFood.carbs*ratio*10)/10
+  }, getTodayKey());
+  const t = getTargets();
+  showCalorieBurn(Math.round(selectedFood.calories*ratio*10)/10, Math.min(100, (selectedFood.calories*ratio/t.calories)*100));
+  closeDetail();
+  renderHome();
+  renderHistory();
+  // check if target reached
+  checkGoalReached();
+}
+
+// ===== RENDER HISTORY =====
+function renderHistory() {
+  const dk = getHistoryDateKey();
+  const dt = new Date(); dt.setDate(dt.getDate()+historyDateOffset);
+  const isToday = historyDateOffset === 0;
+  const dateText = isToday ? '今天' : `${dt.getMonth()+1}月${dt.getDate()}日`;
+  document.getElementById('historyDate').textContent = dateText;
+
+  const summary = getSummary(dk);
+  document.getElementById('histConsumedCal').textContent = Math.round(summary.consumed.calories);
+  document.getElementById('histRemainingCal').textContent = Math.round(summary.remaining.calories);
+  document.getElementById('histProteinBar').style.width = summary.percentage.protein+'%';
+  document.getElementById('histFatBar').style.width = summary.percentage.fat+'%';
+  document.getElementById('histCarbsBar').style.width = summary.percentage.carbs+'%';
+  document.getElementById('histProteinText').textContent = `${summary.consumed.protein.toFixed(1)}/${summary.targets.protein}g`;
+  document.getElementById('histFatText').textContent = `${summary.consumed.fat.toFixed(1)}/${summary.targets.fat}g`;
+  document.getElementById('histCarbsText').textContent = `${summary.consumed.carbs.toFixed(1)}/${summary.targets.carbs}g`;
+
+  const logs = getLogs(dk).reverse();
+  const emptyEl = document.getElementById('historyEmpty');
+  const listEl = document.getElementById('historyList');
+
+  if(logs.length===0) {
+    emptyEl.style.display='block';
+    listEl.style.display='none';
+  } else {
+    emptyEl.style.display='none';
+    listEl.style.display='block';
+    document.getElementById('logList').innerHTML = logs.map(item =>
+      `<div class="log-item">
+        <div class="log-left">
+          <span class="log-icon">${item.icon}</span>
+          <div class="log-info">
+            <span class="log-name">${item.name}</span>
+            <span class="log-time">${item.time} · ${item.quantity}g</span>
+          </div>
+        </div>
+        <div class="log-right">
+          <div class="log-calories">
+            <span class="log-cal-value">${item.calories.toFixed(0)}</span>
+            <span class="log-cal-unit">kcal</span>
+          </div>
+          <span class="log-delete" onclick="deleteLog(${item.id})">🗑</span>
+        </div>
+      </div>`
+    ).join('');
+  }
+}
+
+function changeDate(delta) {
+  historyDateOffset += delta;
+  renderHistory();
+}
+
+function deleteLog(id) {
+  showConfirm('确认删除','确定要删除这条记录吗？','删除',()=>{
+    removeFoodLog(id, getHistoryDateKey());
+    showToast('已删除');
+    renderHistory();
+    renderHome();
+  });
+}
+
+function showClearConfirm() {
+  showConfirm('清空今日记录','确定要清空今天所有的饮食记录吗？此操作不可撤销。','清空',()=>{
+    setLogsForDate(getHistoryDateKey(),[]);
+    showToast('已清空');
+    renderHistory();
+    renderHome();
+  });
+}
+
+// ===== RENDER TARGET =====
+function renderTarget() {
+  const t = getTargets();
+  document.getElementById('tCalories').value = t.calories;
+  document.getElementById('tProtein').value = t.protein;
+  document.getElementById('tFat').value = t.fat;
+  document.getElementById('tCarbs').value = t.carbs;
+  renderCalendar();
+}
+
+// ===== CALENDAR =====
+let currentCalendarDate = new Date();
+
+function renderCalendar() {
+  const year = currentCalendarDate.getFullYear();
+  const month = currentCalendarDate.getMonth();
+  
+  // Update month label
+  document.getElementById('calMonthLabel').textContent = `${year}年${month+1}月`;
+  
+  // Calculate streak
+  const streak = calculateStreak();
+  document.getElementById('streakCount').textContent = streak;
+  
+  // Get first day and total days
+  const firstDay = new Date(year, month, 1).getDay();
+  const totalDays = new Date(year, month+1, 0).getDate();
+  const today = new Date();
+  const todayKey = getTodayKey();
+  
+  let html = '';
+  
+  // Empty cells before first day
+  for(let i=0; i<firstDay; i++) {
+    html += '<span class="cal-day empty"></span>';
+  }
+  
+  // Days of month
+  for(let d=1; d<=totalDays; d++) {
+    const date = new Date(year, month, d);
+    const dateKey = formatDateKey(date);
+    const isToday = dateKey === todayKey;
+    const isFuture = date > today;
+    const isChecked = !isFuture && isDayChecked(dateKey);
+    
+    let cls = 'cal-day';
+    if(isToday) cls += ' today';
+    if(isChecked) cls += ' checked';
+    else if(!isFuture) cls += ' unchecked';
+    else cls += ' future';
+    
+    html += `<span class="${cls}" data-date="${dateKey}" onclick="onDayClick('${dateKey}')">${d}</span>`;
+  }
+  
+  document.getElementById('calendarDays').innerHTML = html;
+}
+
+function changeMonth(delta) {
+  currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
+  renderCalendar();
+}
+
+function formatDateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,'0');
+  const d = String(date.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
+}
+
+function isDayChecked(dateKey) {
+  const targets = getTargets();
+  const all = JSON.parse(getUserItem('foodLogs')||'{}');
+  const logs = all[dateKey]||[];
+  const consumed = logs.reduce((s,i)=>s+(i.calories||0),0);
+  return consumed >= targets.calories;
+}
+
+function calculateStreak() {
+  let streak = 0;
+  let date = new Date();
+  date.setHours(0,0,0,0);
+  
+  while(true) {
+    const key = formatDateKey(date);
+    if(isDayChecked(key)) {
+      streak++;
+      date.setDate(date.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function onDayClick(dateKey) {
+  // Navigate to that date in history
+  historyDateOffset = Math.floor((new Date(dateKey) - new Date(getTodayKey())) / (1000*60*60*24));
+  goToTab('history');
+  renderHistory();
+}
+
+// ===== STREAK CELEBRATION =====
+let lastCelebratedStreak = parseInt(getUserItem('lastCelebratedStreak')||'0');
+
+function checkStreakMilestone() {
+  const streak = calculateStreak();
+  const milestones = [3, 7, 14, 21, 30, 60, 100];
+  
+  for(let m of milestones) {
+    if(streak >= m && lastCelebratedStreak < m) {
+      setUserItem('lastCelebratedStreak', m);
+      showStreakCelebration(m);
+      return;
+    }
+  }
+}
+
+function showStreakCelebration(milestone) {
+  const messages = {
+    3: {icon:'🌱', text:'萌芽阶段', sub:'坚持3天，减脂之路已开启'},
+    7: {icon:'🌿', text:'一周达成', sub:'7天坚持，习惯正在养成'},
+    14: {icon:'🍃', text:'双周挑战', sub:'14天不懈，身体开始变化'},
+    21: {icon:'🌳', text:'习惯养成', sub:'21天坚持，已形成自律'},
+    30: {icon:'🏆', text:'月度冠军', sub:'30天达标，你就是传奇'},
+    60: {icon:'👑', text:'双月王者', sub:'60天坚持，令人敬佩'},
+    100: {icon:'💎', text:'百日传奇', sub:'100天！你已成为资深低脂人群'}
+  };
+  
+  const m = messages[milestone];
+  const overlay = document.createElement('div');
+  overlay.className = 'streak-celebration';
+  overlay.id = 'streakOverlay';
+  overlay.innerHTML = `
+    <div class="streak-badge">
+      <div class="streak-badge-icon">${m.icon}</div>
+      <div class="streak-badge-text">${milestone}天${m.text}</div>
+      <div class="streak-badge-sub">${m.sub}</div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  
+  // Fireworks
+  const colors = ['#FF9500','#FFD60A','#1DB882','#FF6B6B','#4ECDC4'];
+  for(let i=0; i<30; i++) {
+    const firework = document.createElement('div');
+    firework.className = 'streak-firework';
+    firework.style.cssText = `
+      left:50%;top:50%;
+      background:${colors[i%colors.length]};
+      --fx:${(Math.random()-0.5)*200}px;
+      --fy:${(Math.random()-0.5)*200}px;
+      animation-delay:${Math.random()*0.3}s;
+    `;
+    overlay.appendChild(firework);
+  }
+  
+  setTimeout(()=>overlay.remove(), 3000);
+}
+
+function onPreset(key) {
+  const p = PRESETS[key];
+  document.getElementById('tCalories').value = p.calories;
+  document.getElementById('tProtein').value = p.protein;
+  document.getElementById('tFat').value = p.fat;
+  document.getElementById('tCarbs').value = p.carbs;
+  showToast(`已选择「${key==='lose_fast'?'快速减脂':key==='lose_normal'?'温和减脂':'维持体重'}」方案`);
+  // highlight
+  document.querySelectorAll('.preset-item').forEach(el=>el.classList.remove('selected'));
+  document.getElementById(key==='lose_fast'?'preset1':key==='lose_normal'?'preset2':'preset3').classList.add('selected');
+}
+
+function saveTarget() {
+  const cal = parseFloat(document.getElementById('tCalories').value);
+  const pro = parseFloat(document.getElementById('tProtein').value);
+  const fat = parseFloat(document.getElementById('tFat').value);
+  const carbs = parseFloat(document.getElementById('tCarbs').value);
+  if(!cal||!pro||!fat||!carbs) { showToast('请填写所有目标值'); return; }
+  if(cal<=0) { showToast('热量需大于0'); return; }
+  setTargets({calories:cal,protein:pro,fat:fat,carbs:carbs});
+  showToast('已保存');
+  renderHome();
+}
+
+// ===== TAB NAVIGATION =====
+function goToTab(tab) {
+  currentTab = tab;
+  const pages = ['pageHome','pageLog','pageHistory','pageTarget'];
+  const tabs = ['tabHome','tabLog','tabHistory','tabTarget'];
+  pages.forEach(p=>document.getElementById(p).classList.remove('active'));
+  tabs.forEach(t=>document.getElementById(t).classList.remove('active'));
+  document.getElementById('page'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
+  document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
+
+  if(tab==='home') renderHome();
+  else if(tab==='log') { renderCategories(); renderFoodGrid(); }
+  else if(tab==='history') { historyDateOffset=0; renderHistory(); }
+  else if(tab==='target') renderTarget();
+
+  // close panels
+  closeDetail();
+  // clear any running animations
+  const overlay = document.getElementById('calorieOverlay');
+  if (overlay) overlay.classList.remove('active');
+}
+
+// ===== INIT =====
+function init() {
+  if(!currentUser) {
+    if(!initAuth()) return; // Wait for login
+  }
+  // ensure today has log entry
+  const dk = getTodayKey();
+  const all = JSON.parse(getUserItem('foodLogs')||'{}');
+  if(!all[dk]) { all[dk]=[]; setUserItem('foodLogs',JSON.stringify(all)); }
+
+  renderHome();
+  renderCategories();
+  renderFoodGrid();
+  renderHistory();
+  renderTarget();
+}
+
+init();
+
+// redraw ring on resize
+window.addEventListener('resize',()=>{
+  if(currentTab==='home') setTimeout(()=>drawRing(getSummary(getTodayKey()).percentage.calories),100);
+});
+
+// ===== MANUAL INPUT (Pull-to-open) =====
+let manualPanelOpen = false;
+let pullStartY = 0;
+let pullCurrentY = 0;
+let pullThreshold = 60;
+
+function openManualPanel() {
+  manualPanelOpen = true;
+  document.getElementById('manualPanel').classList.add('show');
+  document.getElementById('manualMask').classList.add('show');
+  clearManualInputs();
+}
+
+function closeManualPanel() {
+  manualPanelOpen = false;
+  document.getElementById('manualPanel').classList.remove('show');
+  document.getElementById('manualMask').classList.remove('show');
+  document.getElementById('pullHint').classList.remove('ready');
+}
+
+// Touch events on log page for pull-to-open
+document.addEventListener('DOMContentLoaded', function() {
+  const logPage = document.getElementById('pageLog');
+  
+  logPage.addEventListener('touchstart', function(e) {
+    if(manualPanelOpen) return;
+    pullStartY = e.touches[0].clientY;
+  }, {passive: true});
+
+  logPage.addEventListener('touchmove', function(e) {
+    if(manualPanelOpen) return;
+    pullCurrentY = e.touches[0].clientY;
+    const pullDist = pullStartY - pullCurrentY;
+    const hint = document.getElementById('pullHint');
+    // Only trigger when scrolled to bottom and pulling up
+    if(logPage.scrollTop + logPage.clientHeight >= logPage.scrollHeight - 30 && pullDist > 10) {
+      if(pullDist >= pullThreshold) {
+        hint.classList.add('ready');
+      } else {
+        hint.classList.remove('ready');
+      }
+    }
+  }, {passive: true});
+
+  logPage.addEventListener('touchend', function(e) {
+    if(manualPanelOpen) return;
+    const pullDist = pullStartY - pullCurrentY;
+    const hint = document.getElementById('pullHint');
+    if(logPage.scrollTop + logPage.clientHeight >= logPage.scrollHeight - 30 && pullDist >= pullThreshold) {
+      openManualPanel();
+    }
+    hint.classList.remove('ready');
+  }, {passive: true});
+});
+
+function clearManualInputs() {
+  document.getElementById('manualName').value = '';
+  document.getElementById('manualCal').value = '';
+  document.getElementById('manualPro').value = '';
+  document.getElementById('manualFat').value = '';
+  document.getElementById('manualCarbs').value = '';
+  document.getElementById('manualPreview').style.display = 'none';
+}
+
+function calcManualRest() {
+  const cal = parseFloat(document.getElementById('manualCal').value) || 0;
+  const pro = parseFloat(document.getElementById('manualPro').value) || 0;
+  const fat = parseFloat(document.getElementById('manualFat').value) || 0;
+  const carbs = parseFloat(document.getElementById('manualCarbs').value) || 0;
+  const hasAny = cal>0 || pro>0 || fat>0 || carbs>0;
+  document.getElementById('manualPreview').style.display = hasAny ? 'block' : 'none';
+  document.getElementById('mPrevCal').textContent = cal.toFixed(1);
+  document.getElementById('mPrevPro').textContent = pro.toFixed(1);
+  document.getElementById('mPrevFat').textContent = fat.toFixed(1);
+  document.getElementById('mPrevCarbs').textContent = carbs.toFixed(1);
+}
+
+function confirmManualAdd() {
+  const name = document.getElementById('manualName').value.trim();
+  const cal = parseFloat(document.getElementById('manualCal').value) || 0;
+  const pro = parseFloat(document.getElementById('manualPro').value) || 0;
+  const fat = parseFloat(document.getElementById('manualFat').value) || 0;
+  const carbs = parseFloat(document.getElementById('manualCarbs').value) || 0;
+
+  if(cal===0 && pro===0 && fat===0 && carbs===0) {
+    showToast('请至少填写一项营养数据');
+    return;
+  }
+
+  const displayName = name || '手动录入';
+  addFoodLog({
+    name: displayName,
+    icon: '✏️',
+    quantity: 1,
+    calories: cal,
+    protein: pro,
+    fat: fat,
+    carbs: carbs
+  }, getTodayKey());
+
+  const t = getTargets();
+  showCalorieBurn(cal, Math.min(100,(cal/t.calories)*100));
+  closeManualPanel();
+  renderHome();
+  renderHistory();
+  checkGoalReached();
+}
+
+function showCalorieBurn(newCalories, newPct) {
+  const overlay = document.getElementById('calorieOverlay');
+  const textEl = document.getElementById('calorieText');
+  const canvas = document.getElementById('burnCanvas');
+  const ctx = canvas.getContext('2d');
+
+  textEl.innerHTML = `-${Math.round(newCalories)}<span class="sub">kcal</span>`;
+
+  const targets = getTargets();
+  const all = JSON.parse(getUserItem('foodLogs')||'{}');
+  const dk = getTodayKey();
+  const logs = all[dk]||[];
+  const consumedBefore = logs.reduce((s,i)=>s+(i.calories||0),0);
+
+  const startPct = Math.min(100, (consumedBefore/targets.calories)*100);
+  const endPct = Math.min(100, startPct + newPct);
+
+  const w=300,h=300,dpr=1;
+  canvas.width=w*dpr; canvas.height=h*dpr;
+  ctx.scale(dpr,dpr);
+
+  const cx=w/2,cy=h/2,r=80,cap=14;
+
+  // elastic easing
+  function easeOutElastic(t) {
+    const c4 = (2 * Math.PI) / 3;
+    return t === 0 ? 0 : t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * c4) + 1;
+  }
+
+  function drawRing(pct) {
+    ctx.clearRect(0,0,w,h);
+    // orange full ring
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.strokeStyle='#FF9500'; ctx.lineWidth=cap; ctx.lineCap='round'; ctx.stroke();
+    // green ring
+    if(pct > 0) {
+      const sa = -Math.PI/2, ea = sa + (Math.PI*2 * pct/100);
+      ctx.beginPath(); ctx.arc(cx,cy,r,sa,ea);
+      const grad = ctx.createLinearGradient(0,0,w,h);
+      grad.addColorStop(0,'#1DB882'); grad.addColorStop(1,'#17a373');
+      ctx.strokeStyle=grad; ctx.lineWidth=cap; ctx.lineCap='round'; ctx.stroke();
+    }
+  }
+
+  // reset animation
+  canvas.style.animation='none';
+  textEl.style.animation='none';
+  void canvas.offsetWidth;
+  overlay.classList.add('active');
+  textEl.style.animation='burn-float 1.8s ease-out forwards';
+  canvas.style.animation='ring-appear 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+
+  // animate ring from startPct to endPct
+  let startTime = null;
+  const duration = 600; // ms
+  function animate(timestamp) {
+    if(!startTime) startTime = timestamp;
+    const elapsed = timestamp - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    const eased = easeOutElastic(t);
+    drawRing(startPct + (endPct - startPct) * eased);
+    if(t < 1) requestAnimationFrame(animate);
+  }
+  drawRing(startPct);
+  requestAnimationFrame(animate);
+  setTimeout(()=>overlay.classList.remove('active'), 2000);
+}
+
+// ===== CHECK GOAL REACHED =====
+function checkGoalReached() {
+  const targets = getTargets();
+  const all = JSON.parse(getUserItem('foodLogs')||'{}');
+  const logs = all[getTodayKey()]||[];
+  const consumed = logs.reduce((s,i)=>s+(i.calories||0),0);
+  
+  if(consumed >= targets.calories && !getUserItem('celebrated_'+getTodayKey())) {
+    setUserItem('celebrated_'+getTodayKey(), 'true');
+    setTimeout(()=>{
+      goToTab('home');
+      setTimeout(()=>{
+        celebrate();
+        // Check streak milestone after calorie celebration
+        setTimeout(()=>checkStreakMilestone(), 3500);
+      }, 300);
+    }, 2200);
+  }
+}
+</script>
+</body>
+</html>
+
+

@@ -1,0 +1,99 @@
+/* pages/target/target.wxss */
+.card-desc {
+  font-size: 24rpx;
+  color: #999;
+  display: block;
+  margin-top: 8rpx;
+}
+
+/* 预设 */
+.preset-grid {
+  display: flex;
+  gap: 20rpx;
+}
+
+.preset-item {
+  flex: 1;
+  background: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 24rpx 16rpx;
+  text-align: center;
+  border: 2rpx solid transparent;
+  transition: all 0.2s;
+}
+
+.preset-item:active {
+  background: #e8f5e9;
+  border-color: #1DB882;
+}
+
+.preset-icon {
+  font-size: 40rpx;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.preset-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.preset-detail {
+  font-size: 22rpx;
+  color: #999;
+  display: block;
+}
+
+/* 输入框 */
+.input-group {
+  margin-bottom: 28rpx;
+}
+
+.input-label {
+  font-size: 28rpx;
+  color: #555;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.input-field {
+  background: #f8f9fa;
+  border: 2rpx solid #eee;
+  border-radius: 12rpx;
+  padding: 20rpx 24rpx;
+  font-size: 32rpx;
+  color: #333;
+  transition: border-color 0.2s;
+}
+
+.input-field:focus {
+  border-color: #1DB882;
+  background: #fff;
+}
+
+.save-btn {
+  margin-top: 30rpx;
+}
+
+/* 提示 */
+.tips-card {
+  background: #f0faf5;
+}
+
+.tip-item {
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #e0f0e8;
+}
+
+.tip-item:last-child {
+  border-bottom: none;
+}
+
+.tip-text {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.8;
+}

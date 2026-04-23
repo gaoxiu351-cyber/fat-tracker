@@ -1,0 +1,75 @@
+<!--pages/history/history.wxml-->
+<view class="container">
+  <!-- 今日汇总 -->
+  <view class="card summary-card" wx:if="{{summary}}">
+    <view class="summary-row">
+      <view class="summary-item">
+        <text class="summary-icon">🔥</text>
+        <text class="summary-value">{{summary.consumed.calories.toFixed(0)}}</text>
+        <text class="summary-label">已摄入 kcal</text>
+      </view>
+      <view class="summary-divider"></view>
+      <view class="summary-item">
+        <text class="summary-icon">🎯</text>
+        <text class="summary-value remaining-color">{{summary.remaining.calories.toFixed(0)}}</text>
+        <text class="summary-label">剩余 kcal</text>
+      </view>
+    </view>
+    <view class="summary-bars">
+      <view class="summary-bar-row">
+        <text class="bar-label">蛋白质</text>
+        <view class="bar-bg">
+          <view class="bar-fill protein-bar" style="width: {{summary.percentage.protein}}%"></view>
+        </view>
+        <text class="bar-text">{{summary.consumed.protein.toFixed(1)}}/{{summary.targets.protein}}g</text>
+      </view>
+      <view class="summary-bar-row">
+        <text class="bar-label">脂肪</text>
+        <view class="bar-bg">
+          <view class="bar-fill fat-bar" style="width: {{summary.percentage.fat}}%"></view>
+        </view>
+        <text class="bar-text">{{summary.consumed.fat.toFixed(1)}}/{{summary.targets.fat}}g</text>
+      </view>
+      <view class="summary-bar-row">
+        <text class="bar-label">碳水</text>
+        <view class="bar-bg">
+          <view class="bar-fill carbs-bar" style="width: {{summary.percentage.carbs}}%"></view>
+        </view>
+        <text class="bar-text">{{summary.consumed.carbs.toFixed(1)}}/{{summary.targets.carbs}}g</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{isEmpty}}">
+    <text class="icon">📋</text>
+    <text class="text">今天还没有饮食记录</text>
+    <text class="hint" bindtap="goToAdd">去记录 →</text>
+  </view>
+
+  <!-- 记录列表 -->
+  <view class="card" wx:if="{{!isEmpty}}">
+    <view class="list-header">
+      <text class="card-title">今日饮食记录</text>
+      <text class="clear-btn" bindtap="onClearAll">清空</text>
+    </view>
+    <view class="log-list">
+      <view class="log-item" wx:for="{{logs}}" wx:key="id">
+        <view class="log-left">
+          <text class="log-icon">{{item.icon}}</text>
+          <view class="log-info">
+            <text class="log-name">{{item.name}}</text>
+            <text class="log-time">{{item.time}} · {{item.quantity}}g</text>
+          </view>
+        </view>
+        <view class="log-right">
+          <view class="log-calories">
+            <text class="log-cal-value">{{item.calories.toFixed(0)}}</text>
+            <text class="log-cal-unit">kcal</text>
+          </view>
+          <text class="log-delete" bindtap="onDeleteItem" data-id="{{item.id}}">🗑</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

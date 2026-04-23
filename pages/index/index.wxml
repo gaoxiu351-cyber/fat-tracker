@@ -1,0 +1,102 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <!-- 问候语 -->
+  <view class="greeting-section">
+    <text class="greeting">{{greeting}}</text>
+    <text class="sub-text" wx:if="{{hasTargets}}">今日饮食追踪</text>
+    <text class="sub-text" wx:else>点击下方设置今日目标</text>
+  </view>
+
+  <!-- 未设置目标提示 -->
+  <view class="card setup-card" wx:if="{{!hasTargets}}">
+    <text class="setup-icon">🎯</text>
+    <text class="setup-title">开始你的减脂之旅</text>
+    <text class="setup-desc">设置每日热量和营养素目标</text>
+    <button class="btn-primary setup-btn" bindtap="onSetTarget">设置目标</button>
+  </view>
+
+  <!-- 热量环 -->
+  <view class="card calorie-card" wx:if="{{hasTargets && summary}}">
+    <view class="calorie-ring-container">
+      <view class="calorie-ring">
+        <canvas canvas-id="calorieCanvas" id="calorieCanvas" class="calorie-canvas" type="2d"></canvas>
+        <view class="calorie-center">
+          <text class="calorie-label">剩余热量</text>
+          <text class="calorie-value">{{summary.remaining.calories}}</text>
+          <text class="calorie-unit">kcal</text>
+        </view>
+      </view>
+    </view>
+    <view class="calorie-stats">
+      <view class="stat-item">
+        <text class="stat-label">已摄入</text>
+        <text class="stat-value">{{summary.consumed.calories}}</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-label">目标</text>
+        <text class="stat-value">{{summary.targets.calories}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 三大营养素 -->
+  <view class="card nutrients-card" wx:if="{{hasTargets && summary}}">
+    <!-- 蛋白质 -->
+    <view class="nutrient-row">
+      <view class="nutrient-info">
+        <text class="nutrient-icon">🥩</text>
+        <text class="nutrient-name">蛋白质</text>
+      </view>
+      <view class="nutrient-bar-bg">
+        <view class="nutrient-bar protein-bar" style="width: {{summary.percentage.protein}}%"></view>
+      </view>
+      <view class="nutrient-numbers">
+        <text class="nutrient-consumed">{{summary.consumed.protein.toFixed(1)}}g</text>
+        <text class="nutrient-sep">/</text>
+        <text class="nutrient-target">{{summary.targets.protein}}g</text>
+      </view>
+    </view>
+    <!-- 脂肪 -->
+    <view class="nutrient-row">
+      <view class="nutrient-info">
+        <text class="nutrient-icon">🥑</text>
+        <text class="nutrient-name">脂肪</text>
+      </view>
+      <view class="nutrient-bar-bg">
+        <view class="nutrient-bar fat-bar" style="width: {{summary.percentage.fat}}%"></view>
+      </view>
+      <view class="nutrient-numbers">
+        <text class="nutrient-consumed">{{summary.consumed.fat.toFixed(1)}}g</text>
+        <text class="nutrient-sep">/</text>
+        <text class="nutrient-target">{{summary.targets.fat}}g</text>
+      </view>
+    </view>
+    <!-- 碳水 -->
+    <view class="nutrient-row">
+      <view class="nutrient-info">
+        <text class="nutrient-icon">🌾</text>
+        <text class="nutrient-name">碳水</text>
+      </view>
+      <view class="nutrient-bar-bg">
+        <view class="nutrient-bar carbs-bar" style="width: {{summary.percentage.carbs}}%"></view>
+      </view>
+      <view class="nutrient-numbers">
+        <text class="nutrient-consumed">{{summary.consumed.carbs.toFixed(1)}}g</text>
+        <text class="nutrient-sep">/</text>
+        <text class="nutrient-target">{{summary.targets.carbs}}g</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷操作 -->
+  <view class="quick-actions" wx:if="{{hasTargets}}">
+    <button class="btn-primary action-btn" bindtap="onAddFood">📝 记录饮食</button>
+  </view>
+
+  <!-- 超标提醒 -->
+  <view class="card warning-card" wx:if="{{summary && summary.percentage.calories >= 100}}">
+    <text class="warning-icon">⚠️</text>
+    <text class="warning-text">今日热量已达标，注意控制后续饮食</text>
+  </view>
+</view>

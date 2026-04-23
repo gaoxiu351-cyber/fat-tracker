@@ -1,0 +1,73 @@
+<!--pages/target/target.wxml-->
+<view class="container">
+  <view class="card">
+    <text class="card-title">每日营养目标</text>
+    <text class="card-desc">设置你每天需要摄入的热量和营养素</text>
+  </view>
+
+  <!-- 预设方案 -->
+  <view class="card">
+    <text class="card-title">快捷预设</text>
+    <view class="preset-grid">
+      <view class="preset-item" bindtap="onPreset" data-preset="lose_fast">
+        <text class="preset-icon">🔥</text>
+        <text class="preset-name">快速减脂</text>
+        <text class="preset-detail">1400 kcal</text>
+      </view>
+      <view class="preset-item" bindtap="onPreset" data-preset="lose_normal">
+        <text class="preset-icon">💪</text>
+        <text class="preset-name">温和减脂</text>
+        <text class="preset-detail">1700 kcal</text>
+      </view>
+      <view class="preset-item" bindtap="onPreset" data-preset="maintain">
+        <text class="preset-icon">⚖️</text>
+        <text class="preset-name">维持体重</text>
+        <text class="preset-detail">2200 kcal</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 手动输入 -->
+  <view class="card">
+    <text class="card-title">自定义目标</text>
+
+    <view class="input-group">
+      <text class="input-label">🔥 每日热量 (kcal)</text>
+      <input class="input-field" type="digit" value="{{calories}}" bindinput="onCalorieInput" placeholder="例如: 1800" />
+    </view>
+
+    <view class="input-group">
+      <text class="input-label">🥩 蛋白质 (g)</text>
+      <input class="input-field" type="digit" value="{{protein}}" bindinput="onProteinInput" placeholder="例如: 150" />
+    </view>
+
+    <view class="input-group">
+      <text class="input-label">🥑 脂肪 (g)</text>
+      <input class="input-field" type="digit" value="{{fat}}" bindinput="onFatInput" placeholder="例如: 65" />
+    </view>
+
+    <view class="input-group">
+      <text class="input-label">🌾 碳水化合物 (g)</text>
+      <input class="input-field" type="digit" value="{{carbs}}" bindinput="onCarbsInput" placeholder="例如: 200" />
+    </view>
+
+    <button class="btn-primary save-btn" bindtap="onSave">保存目标</button>
+  </view>
+
+  <!-- 参考建议 -->
+  <view class="card tips-card">
+    <text class="card-title">💡 减脂小贴士</text>
+    <view class="tip-item">
+      <text class="tip-text">减脂期建议每日热量缺口 300-500 kcal</text>
+    </view>
+    <view class="tip-item">
+      <text class="tip-text">蛋白质建议 1.5-2g / 每公斤体重</text>
+    </view>
+    <view class="tip-item">
+      <text class="tip-text">脂肪不低于 0.8g / 每公斤体重</text>
+    </view>
+    <view class="tip-item">
+      <text class="tip-text">碳水是主要能量来源，不必完全戒断</text>
+    </view>
+  </view>
+</view>

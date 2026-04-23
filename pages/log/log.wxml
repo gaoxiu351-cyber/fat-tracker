@@ -1,0 +1,93 @@
+<!--pages/log/log.wxml-->
+<view class="container">
+  <!-- 搜索框 -->
+  <view class="search-bar">
+    <text class="search-icon">🔍</text>
+    <input class="search-input" placeholder="搜索食物..." value="{{searchKeyword}}" bindinput="onSearchInput" confirm-type="search" />
+  </view>
+
+  <!-- 分类标签 -->
+  <scroll-view class="category-scroll" scroll-x enable-flex>
+    <view class="category-tag {{currentCategory === item ? 'active' : ''}}"
+          wx:for="{{categories}}" wx:key="*this"
+          bindtap="onCategoryTap" data-category="{{item}}">
+      {{item}}
+    </view>
+  </scroll-view>
+
+  <!-- 食物列表 -->
+  <view class="food-grid">
+    <view class="food-item" wx:for="{{filteredFoods}}" wx:key="name"
+          bindtap="onFoodTap" data-index="{{index}}">
+      <text class="food-icon">{{item.icon}}</text>
+      <text class="food-name">{{item.name}}</text>
+      <text class="food-cal">{{item.calories}}kcal</text>
+      <text class="food-per">/100g</text>
+    </view>
+  </view>
+
+  <!-- 食物详情弹窗 -->
+  <view class="mask" wx:if="{{showDetail}}" bindtap="onCloseDetail"></view>
+  <view class="detail-panel {{showDetail ? 'show' : ''}}" wx:if="{{selectedFood}}">
+    <view class="detail-header">
+      <text class="detail-food-icon">{{selectedFood.icon}}</text>
+      <text class="detail-food-name">{{selectedFood.name}}</text>
+      <text class="detail-close" bindtap="onCloseDetail">✕</text>
+    </view>
+
+    <view class="detail-nutrition">
+      <view class="detail-nut-item">
+        <text class="detail-nut-value">{{selectedFood.calories}}</text>
+        <text class="detail-nut-label">kcal/100g</text>
+      </view>
+      <view class="detail-nut-item">
+        <text class="detail-nut-value protein-color">{{selectedFood.protein}}g</text>
+        <text class="detail-nut-label">蛋白质</text>
+      </view>
+      <view class="detail-nut-item">
+        <text class="detail-nut-value fat-color">{{selectedFood.fat}}g</text>
+        <text class="detail-nut-label">脂肪</text>
+      </view>
+      <view class="detail-nut-item">
+        <text class="detail-nut-value carbs-color">{{selectedFood.carbs}}g</text>
+        <text class="detail-nut-label">碳水</text>
+      </view>
+    </view>
+
+    <view class="quantity-section">
+      <text class="quantity-label">摄入量 (克)</text>
+      <input class="quantity-input" type="digit" value="{{quantity}}" bindinput="onQuantityInput" placeholder="输入克数" />
+      <view class="quick-qty">
+        <view class="qty-chip" wx:for="{{quickQuantities}}" wx:key="*this"
+              bindtap="onQuickQty" data-qty="{{item}}">
+          {{item}}g
+        </view>
+      </view>
+    </view>
+
+    <!-- 预览 -->
+    <view class="preview" wx:if="{{quantity && Number(quantity) > 0}}">
+      <text class="preview-title">本次摄入预览</text>
+      <view class="preview-grid">
+        <view class="preview-item">
+          <text class="preview-value">{{selectedFood.calories * quantity / 100 > 0 ? (selectedFood.calories * quantity / 100).toFixed(1) : 0}}</text>
+          <text class="preview-label">kcal</text>
+        </view>
+        <view class="preview-item">
+          <text class="preview-value protein-color">{{selectedFood.protein * quantity / 100 > 0 ? (selectedFood.protein * quantity / 100).toFixed(1) : 0}}</text>
+          <text class="preview-label">蛋白质g</text>
+        </view>
+        <view class="preview-item">
+          <text class="preview-value fat-color">{{selectedFood.fat * quantity / 100 > 0 ? (selectedFood.fat * quantity / 100).toFixed(1) : 0}}</text>
+          <text class="preview-label">脂肪g</text>
+        </view>
+        <view class="preview-item">
+          <text class="preview-value carbs-color">{{selectedFood.carbs * quantity / 100 > 0 ? (selectedFood.carbs * quantity / 100).toFixed(1) : 0}}</text>
+          <text class="preview-label">碳水g</text>
+        </view>
+      </view>
+    </view>
+
+    <button class="btn-primary confirm-btn" bindtap="onConfirmAdd">确认记录</button>
+  </view>
+</view>

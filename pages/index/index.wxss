@@ -1,0 +1,246 @@
+/* pages/index/index.wxss */
+.greeting-section {
+  padding: 20rpx 0 30rpx;
+}
+
+.greeting {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  display: block;
+}
+
+.sub-text {
+  font-size: 26rpx;
+  color: #999;
+  margin-top: 8rpx;
+  display: block;
+}
+
+/* 设置目标卡片 */
+.setup-card {
+  text-align: center;
+  padding: 60rpx 30rpx;
+}
+
+.setup-icon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.setup-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.setup-desc {
+  font-size: 26rpx;
+  color: #999;
+  display: block;
+  margin-bottom: 40rpx;
+}
+
+.setup-btn {
+  width: 80%;
+  margin: 0 auto;
+  display: block;
+}
+
+/* 热量环 */
+.calorie-card {
+  text-align: center;
+}
+
+.calorie-ring-container {
+  display: flex;
+  justify-content: center;
+  padding: 20rpx 0;
+}
+
+.calorie-ring {
+  position: relative;
+  width: 320rpx;
+  height: 320rpx;
+}
+
+.calorie-canvas {
+  width: 320rpx;
+  height: 320rpx;
+}
+
+.calorie-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.calorie-label {
+  font-size: 22rpx;
+  color: #999;
+  margin-bottom: 4rpx;
+}
+
+.calorie-value {
+  font-size: 56rpx;
+  font-weight: 700;
+  color: #1DB882;
+  line-height: 1.2;
+}
+
+.calorie-unit {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.calorie-stats {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 24rpx;
+  border-top: 1rpx solid #f0f0f0;
+  margin-top: 10rpx;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.stat-label {
+  font-size: 22rpx;
+  color: #999;
+  margin-bottom: 6rpx;
+}
+
+.stat-value {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.stat-divider {
+  width: 1rpx;
+  height: 50rpx;
+  background: #e8e8e8;
+}
+
+/* 营养素 */
+.nutrients-card {
+  padding: 30rpx;
+}
+
+.nutrient-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 28rpx;
+}
+
+.nutrient-row:last-child {
+  margin-bottom: 0;
+}
+
+.nutrient-info {
+  width: 140rpx;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.nutrient-icon {
+  font-size: 32rpx;
+  margin-right: 10rpx;
+}
+
+.nutrient-name {
+  font-size: 26rpx;
+  color: #666;
+  width: 70rpx;
+}
+
+.nutrient-bar-bg {
+  flex: 1;
+  height: 16rpx;
+  background: #f0f0f0;
+  border-radius: 8rpx;
+  margin: 0 20rpx;
+  overflow: hidden;
+}
+
+.nutrient-bar {
+  height: 100%;
+  border-radius: 8rpx;
+  transition: width 0.5s ease;
+}
+
+.protein-bar {
+  background: linear-gradient(90deg, #FF6B6B, #FF8E8E);
+}
+
+.fat-bar {
+  background: linear-gradient(90deg, #FFC44D, #FFD97A);
+}
+
+.carbs-bar {
+  background: linear-gradient(90deg, #4ECDC4, #6FE8DF);
+}
+
+.nutrient-numbers {
+  width: 170rpx;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.nutrient-consumed {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.nutrient-sep {
+  font-size: 22rpx;
+  color: #ccc;
+  margin: 0 6rpx;
+}
+
+.nutrient-target {
+  font-size: 24rpx;
+  color: #bbb;
+}
+
+/* 快捷操作 */
+.quick-actions {
+  padding: 10rpx 0;
+}
+
+.action-btn {
+  width: 100%;
+}
+
+/* 超标提醒 */
+.warning-card {
+  display: flex;
+  align-items: center;
+  background: #FFF8E1;
+  border: 1rpx solid #FFE082;
+  padding: 24rpx;
+}
+
+.warning-icon {
+  font-size: 36rpx;
+  margin-right: 16rpx;
+}
+
+.warning-text {
+  font-size: 26rpx;
+  color: #F57F17;
+}
